@@ -1,0 +1,169 @@
+"""The pipeline under test, in four designs that differ only in how they remember progress.
+
+polling      asks the source for rows with a newer updated_at
+ack_first    tells Postgres "received", then writes to the warehouse
+write_first  writes to the warehouse, then tells Postgres "received"
+checkpoint   like write_first, but stores its position in the same transaction as the data
+
+Run as its own process, so a kill is a real kill.
+"""
+
+import argparse
+import os
+import signal
+import time
+
+import duckdb
+import psycopg
+
+from .pgoutput import Change, Decoder, Transaction, lsn_text
+
+DESIGNS = ["polling", "ack_first", "write_first", "checkpoint"]
+STEPS = ["after_read", "during_write", "after_write", "after_ack"]
+SLOT, PUBLICATION = "pullplug", "pullplug"
+BATCH = 40  # log messages per batch, about 13 changes; Postgres never splits a transaction
+
+WAREHOUSE = """
+CREATE TABLE IF NOT EXISTS orders (id BIGINT, amount BIGINT, version BIGINT);
+CREATE TABLE IF NOT EXISTS events (op VARCHAR, id BIGINT, version BIGINT);
+CREATE TABLE IF NOT EXISTS totals (revenue BIGINT);
+CREATE TABLE IF NOT EXISTS progress (position BIGINT, watermark VARCHAR);
+INSERT INTO totals SELECT 0 WHERE NOT EXISTS (FROM totals);
+INSERT INTO progress SELECT 0, '-infinity' WHERE NOT EXISTS (FROM progress);
+"""
+
+
+class Plug:
+    """Kills this process at one step of one batch, with no chance to clean up."""
+
+    def __init__(self, step: str | None, batch: int):
+        self.step, self.batch, self.count = step, batch, 0
+
+    def at(self, step: str) -> None:
+        if step == self.step and self.count == self.batch:
+            os.kill(os.getpid(), getattr(signal, "SIGKILL", signal.SIGTERM))
+
+
+class Pipeline:
+    def __init__(self, dsn: str, warehouse: str, design: str, plug: Plug):
+        self.pg = psycopg.connect(dsn, autocommit=True)
+        self.wh = duckdb.connect(warehouse)
+        self.wh.execute(WAREHOUSE)
+        self.design, self.plug = design, plug
+
+    def step(self) -> bool:
+        """Handle one batch. Returns False when the source had nothing new."""
+        return self._poll() if self.design == "polling" else self._stream()
+
+    def _stream(self) -> bool:
+        batch = self._read()
+        if not batch:
+            return False
+        self.plug.count += 1
+        self.plug.at("after_read")
+        if self.design == "ack_first":
+            self._ack(batch[-1].end_lsn)
+            self._write(batch)
+        else:
+            self._write(batch)
+            self._ack(batch[-1].end_lsn)
+        return True
+
+    def _read(self) -> list[Transaction]:
+        rows = self.pg.execute(
+            "SELECT data FROM pg_logical_slot_peek_binary_changes(%s, NULL, %s, "
+            "'proto_version', '1', 'publication_names', %s)",
+            (SLOT, BATCH, PUBLICATION),
+        ).fetchall()
+        decoder = Decoder()
+        return [t for (data,) in rows if (t := decoder.feed(data))]
+
+    def _ack(self, lsn: int) -> None:
+        self.pg.execute("SELECT pg_replication_slot_advance(%s, %s)", (SLOT, lsn_text(lsn)))
+        self.plug.at("after_ack")
+
+    def _write(self, batch: list[Transaction]) -> None:
+        self.wh.execute("BEGIN")
+        if self.design == "checkpoint":
+            done = self.wh.execute("SELECT position FROM progress").fetchone()[0]
+            batch = [t for t in batch if t.end_lsn > done]
+        self._apply([change for t in batch for change in t.changes])
+        if self.design == "checkpoint" and batch:
+            self.wh.execute("UPDATE progress SET position = ?", [batch[-1].end_lsn])
+        self.wh.execute("COMMIT")
+        self.plug.at("after_write")
+
+    def _apply(self, changes: list[Change]) -> None:
+        """Record every change, bring the orders table up to date and move the running total."""
+        events, latest, delta = [], {}, 0
+        for c in changes:
+            row = c.new or c.old
+            events.append((c.op, int(row["id"]), int(row["version"])))
+            latest[int(row["id"])] = c.new
+            delta += int(c.new["amount"]) if c.new else 0
+            delta -= int(c.old["amount"]) if c.old else 0
+        self._insert("INSERT INTO events VALUES", events)
+        self.plug.at("during_write")
+        ids = ",".join(str(id_) for id_ in latest)
+        if ids:
+            self.wh.execute(f"DELETE FROM orders WHERE id IN ({ids})")
+        rows = [(i, int(r["amount"]), int(r["version"])) for i, r in latest.items() if r]
+        self._insert("INSERT INTO orders VALUES", rows)
+        self.wh.execute("UPDATE totals SET revenue = revenue + ?", [delta])
+
+    def _insert(self, statement: str, rows: list[tuple]) -> None:
+        if rows:
+            marks = ",".join("(" + ",".join("?" * len(rows[0])) + ")" for _ in rows)
+            self.wh.execute(f"{statement} {marks}", [value for row in rows for value in row])
+
+    def _poll(self) -> bool:
+        watermark = self.wh.execute("SELECT watermark FROM progress").fetchone()[0]
+        rows = self.pg.execute(
+            "SELECT id, amount, version, updated_at::text FROM orders "
+            "WHERE updated_at > %s::timestamptz ORDER BY updated_at",
+            (watermark,),
+        ).fetchall()
+        if not rows:
+            return False
+        self.plug.count += 1
+        self.plug.at("after_read")
+        known = dict(self.wh.execute("SELECT id, amount FROM orders").fetchall())
+        changes = []
+        for id_, amount, version, _ in rows:
+            old = {"amount": known[id_]} if id_ in known else None
+            new = {"id": id_, "amount": amount, "version": version}
+            changes.append(Change("U" if old else "I", old, new))
+        self.wh.execute("BEGIN")
+        self._apply(changes)
+        self.wh.execute("UPDATE progress SET watermark = ?", [rows[-1][3]])
+        self.wh.execute("COMMIT")
+        self.plug.at("after_write")
+        return True
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dsn", required=True)
+    parser.add_argument("--warehouse", required=True)
+    parser.add_argument("--design", choices=DESIGNS, required=True)
+    parser.add_argument("--crash-step", choices=STEPS)
+    parser.add_argument("--crash-batch", type=int, default=1)
+    parser.add_argument("--drain", action="store_true", help="stop once the source has no changes")
+    args = parser.parse_args()
+    pipeline = Pipeline(
+        args.dsn, args.warehouse, args.design, Plug(args.crash_step, args.crash_batch)
+    )
+    while True:
+        try:
+            busy = pipeline.step()
+        except psycopg.errors.ObjectInUse:  # the killed process has not let go of the slot yet
+            busy = True
+            time.sleep(0.02)
+        if not busy:
+            if args.drain:
+                return
+            time.sleep(0.01)
+
+
+if __name__ == "__main__":
+    main()

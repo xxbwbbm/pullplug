@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pullplug</title>
+<meta name="description" content="Kill a database pipeline at any moment and see what it loses.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141413);--ink:light-dark(#161615,#f3f2ec);--dim:light-dark(#5c5b56,#aaa9a2);--line:light-dark(#d8d7d0,#3a3a37);--sun:#ffd21f;--on:#161615;--bad:#c9281a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,40px)}h3{font-size:22px}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px,calc((100vw - 1200px)/2))}
+.dim{color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+#tool{background:var(--sun);color:var(--on);display:grid;gap:22px}
+#tool :focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.designs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.designs button,.other button{background:transparent;border:2px solid var(--on);border-radius:4px;padding:10px 12px;text-align:left;min-height:48px}
+.designs b{display:block;font-weight:600}.designs span{font-size:15px;line-height:1.35;display:block}
+#tool button[aria-pressed=true]{background:var(--on);color:#fff}
+.cord{display:flex;align-items:stretch;flex-direction:column}
+.box{background:#fff;color:var(--on);border:2px solid var(--on);border-radius:6px;padding:12px 14px;font-weight:600;position:relative;flex:1 1 0}
+.box small{display:block;font-weight:400;font-size:15px;line-height:1.35}
+.gap{display:grid;place-items:center;border:0;background:transparent;min-height:52px;min-width:64px;padding:0;position:relative}
+.gap::before{content:"";position:absolute;background:var(--on);width:5px;height:100%;left:calc(50% - 2.5px)}
+.gap span,.in{position:relative;background:var(--sun);border:2px solid var(--on);border-radius:20px;padding:3px 12px;font-size:15px;white-space:nowrap}
+.gap[aria-pressed=true]{background:transparent!important}
+.gap[aria-pressed=true]::before{background:repeating-linear-gradient(0deg,var(--on) 0 7px,transparent 7px 16px)}
+.gap[aria-pressed=true] span,.in[aria-pressed=true]{background:var(--bad)!important;color:#fff;border-color:var(--bad)}
+.in{background:#fff;margin-top:8px;min-height:44px}
+.other{display:flex;flex-wrap:wrap;gap:8px}
+#out{background:var(--on);color:#fff;border-radius:6px;padding:20px;display:grid;gap:16px}
+#out dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#out dt{font-size:15px;line-height:1.3;color:#cfcdc4}#out dd{margin:0;font-size:44px}
+#out .hit dd{color:#ff8a7c}
+@media(min-width:860px){
+ .designs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .cord{flex-direction:row}
+ .gap{flex:0 0 118px}
+ .gap::before{width:100%;height:5px;left:0;top:calc(50% - 2.5px)}
+ .gap[aria-pressed=true]::before{background:repeating-linear-gradient(90deg,var(--on) 0 7px,transparent 7px 16px)}
+ #out{grid-template-columns:1fr 1.7fr;align-items:center}
+ #out dl{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+<section class="band" id="tool">
+  <div style="display:grid;gap:8px">
+    <h1>Pull the plug on a data pipeline. Count what breaks.</h1>
+    <p>The pipeline copies every change to an orders table from Postgres into a warehouse. The figures come from really killing it, 60 times per case.</p>
+  </div>
+  <div class="designs" id="designs" role="group" aria-label="Pipeline design"></div>
+  <div class="cord" id="cord" role="group" aria-label="Where to cut the power"></div>
+  <div class="other" id="other" role="group" aria-label="Other cases"></div>
+  <div id="out" aria-live="polite">Loading the measurements</div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:16px;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-top:1px solid var(--line);line-height:1.3;overflow-wrap:break-word}
+thead th{border-top:0;font-weight:600}tbody th{font-weight:400}
+td b{display:block;font-weight:600}
+td.bad{background:var(--bad);color:#fff}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 4px}}
+</style>
+<section class="band">
+  <h2>Only one design comes through every case</h2>
+  <p class="dim" style="margin-top:8px">Damage after 60 crashes in each case but the first. “OK” means every change arrived once and the revenue total matches the source.</p>
+  <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<style>.cols{display:grid;gap:36px clamp(32px,5vw,64px)}.cols>div{display:grid;gap:12px;align-content:start}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}</style>
+<section class="band" style="border-top:1px solid var(--line)">
+  <div class="cols">
+    <div>
+      <h2>The orders look right while the total is wrong</h2>
+      <p>When the plug is pulled after a write but before Postgres is told, the same changes arrive again. Writing an order twice does no harm, so the orders table stays perfect. Adding its amount twice does, so revenue drifts.</p>
+      <p>A check that only compares tables would miss this.</p>
+    </div>
+    <div>
+      <h2>Why storing the position works</h2>
+      <p>Postgres numbers every point in its log. The surviving design writes that number to the warehouse in the same transaction as the data, so both are saved or neither is.</p>
+      <p>After a restart it skips anything at or below that number. Postgres may resend as much as it likes.</p>
+    </div>
+    <div>
+      <h2>Asking for new rows fails without a crash</h2>
+      <p>A deleted order has no new timestamp to find, so it stays in the warehouse. An order whose transaction began early and ended late can be stepped over. Changes between two polls are never seen, and they count as lost here.</p>
+    </div>
+    <div>
+      <h2>What this does not cover</h2>
+      <p>One small table, no first copy of existing rows, no changes to the table's columns, and a warehouse that supports transactions. It is a test bench, not a tool to run in production.</p>
+      <p>The numbers show no damage was seen in 360 crashes. They do not prove none is possible.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id), n = v => Math.round(v).toLocaleString('en-US');
+  const designs = {
+    polling: ['Ask for new rows', 'Looks for a newer timestamp every few milliseconds'],
+    ack_first: ['Confirm, then write', 'Tells Postgres first'],
+    write_first: ['Write, then confirm', 'Tells Postgres last'],
+    checkpoint: ['Write with position', 'Saves its place together with the data']};
+  const cases = {no_crash: 'No crash', after_read: 'After reading', during_write: 'During the write', after_write: 'After the write', after_ack: 'After the confirm', random_time: 'At random times', source_crash: 'Postgres crashes too'};
+  const read = ['Read a batch', 'Changes from the Postgres log'], ack = ['Confirm to Postgres', 'It may now forget the batch'];
+  const steps = {
+    polling: [['Ask for new rows', 'updated_at is later than last time'], 'after_read', ['Write', 'Rows and the latest timestamp'], 'after_write'],
+    ack_first: [read, 'after_read', ack, 'after_ack', ['Write', 'Rows and the revenue total'], 'after_write'],
+    write_first: [read, 'after_read', ['Write', 'Rows and the revenue total'], 'after_write', ack, 'after_ack'],
+    checkpoint: [read, 'after_read', ['Write', 'Rows, revenue total and log position'], 'after_write', ack, 'after_ack']};
+  const s = {d: 'write_first', c: 'after_write'};
+  let R;
+  const cell = (d, c) => R.cells[d + '|' + c], off = x => x.revenue_errors.reduce((a, v) => a + Math.abs(v), 0);
+  const btn = (id, attr, on, html, cls = '') => `<button type="button" id="${id}" class="${cls}" ${attr} aria-pressed="${on}">${html}</button>`;
+
+  function story(x) {
+    if (s.c === 'no_crash' && !x.lost && !x.repeated) return 'With no crash, this design is correct.';
+    if (s.d === 'polling') return 'Deleted orders stay behind and changes between two polls are never seen, whether or not it crashes.';
+    if (s.d === 'checkpoint') return 'Every change arrived exactly once.';
+    if (s.c === 'source_crash') return 'After its own crash Postgres can forget the confirmation, because it saves it to disk only now and then. It sends old changes again and they are counted twice.';
+    if (x.lost) return 'Postgres was told the batch had arrived, but it was never written. Nobody will send it again.';
+    if (x.repeated) return 'The batch was written, but Postgres was not told, so it came again. The orders still look right.';
+    return 'No damage at this moment. Try another one: the weak point depends on the order of the steps.';
+  }
+  function render() {
+    if (!cell(s.d, s.c)) s.c = 'after_write';
+    $('designs').innerHTML = Object.entries(designs).map(([k, [a, b]]) => btn('d-' + k, `data-d="${k}"`, k === s.d, `<b>${a}</b><span>${b}</span>`)).join('');
+    $('cord').innerHTML = steps[s.d].map(x => Array.isArray(x)
+      ? `<div class="box">${x[0]}<small>${x[1]}</small>${x[0] === 'Write' ? btn('c-during_write', 'data-c="during_write"', s.c === 'during_write', 'Pull it here', 'in') : ''}</div>`
+      : btn('c-' + x, `data-c="${x}" aria-label="Cut the power ${cases[x].toLowerCase()}"`, s.c === x, `<span>${s.c === x ? 'Unplugged' : 'Pull it here'}</span>`, 'gap')).join('');
+    $('other').innerHTML = ['no_crash', 'random_time', 'source_crash'].map(c => btn('c-' + c, `data-c="${c}"`, s.c === c, cases[c])).join('');
+    const x = cell(s.d, s.c), rev = off(x) / x.revenue * 100;
+    const fig = [[x.lost, n(x.lost), 'changes lost'], [x.repeated, n(x.repeated), 'changes repeated'], [x.wrong_orders, n(x.wrong_orders), 'orders wrong'], [rev, (rev && rev < 10 ? rev.toFixed(1) : n(rev)) + '%', 'revenue total off by']];
+    $('out').innerHTML = `<div><h3>${designs[s.d][0]}: ${cases[s.c].toLowerCase()}</h3><p style="margin-top:8px">${story(x)}</p><p style="margin-top:8px;font-size:15px;color:#cfcdc4">${n(x.changes)} changes, ${n(x.orders)} orders, ${x.crashes || 'no'} crashes</p></div>` +
+      `<dl>${fig.map(([v, t, l]) => `<div class="${v ? 'hit' : ''}"><dt>${l}</dt><dd class="big">${t}</dd></div>`).join('')}</dl>`;
+  }
+  $('tool').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !R) return;
+    if (b.dataset.d) s.d = b.dataset.d; else s.c = b.dataset.c;
+    render(); $(b.id)?.focus();
+  });
+  fetch('report.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(r => {
+    R = r; render();
+    $('heads').innerHTML = '<th scope="col">Power cut</th>' + Object.values(designs).map(d => `<th scope="col">${d[0]}</th>`).join('');
+    $('rows').innerHTML = Object.entries(cases).map(([c, name]) => `<tr><th scope="row">${name}</th>` + Object.keys(designs).map(d => {
+      const x = cell(d, c); if (!x) return '<td class="dim">Not used</td>';
+      return x.lost || x.repeated ? `<td class="bad">${x.lost ? `<b>${n(x.lost)}</b>lost` : `<b>${n(x.repeated)}</b>repeated`}</td>` : '<td>OK</td>'; }).join('') + '</tr>').join('');
+  }).catch(() => { $('out').innerHTML = '<p>The results file did not load. Serve this folder over HTTP, for example with <code>python -m http.server</code>, and reload.</p>'; });
+}
+</script>
+</body>
+</html>

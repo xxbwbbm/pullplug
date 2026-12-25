@@ -1,0 +1,88 @@
+# Pullplug
+
+![status: demo](https://img.shields.io/badge/status-demo-ffd21f) ![next version: coming soon](https://img.shields.io/badge/next%20version-coming%20soon-555)
+
+Status: **demo**. The crash test, the measurements and the web demo work today.
+**Coming soon:** a first copy of existing rows, column changes, and a version with Kafka.
+
+Pullplug copies changes from Postgres into a DuckDB warehouse, kills the pipeline at the worst
+moments, and counts what was lost, repeated or left wrong. It compares four common designs.
+
+`docs/` holds an interactive demo where you choose the design and the moment to pull the plug.
+
+## Results
+
+Each cell is 60 kills (3 runs of 20) while orders keep changing, except the first row.
+
+| Power cut | polling | ack_first | write_first | checkpoint |
+|---|---|---|---|---|
+| No crash | 796 lost | OK | OK | OK |
+| After reading | 1,918 lost | OK | OK | OK |
+| During the write | 1,895 lost | 780 lost | OK | OK |
+| After the write | 1,403 lost | OK | 780 repeated | OK |
+| After the confirm | not used | 780 lost | OK | OK |
+| At random times | 1,732 lost | 233 lost | 44 repeated | OK |
+| Postgres crashes too | 1,684 lost | 26,388 repeated | 29,984 repeated | OK |
+
+- **checkpoint** came through 360 crashes and 58,645 changes with nothing lost or repeated.
+- **write_first** leaves the orders table correct while the revenue total is wrong. Comparing tables
+  would not reveal it.
+- **polling** goes wrong with no crash at all: deleted orders stay, and changes between two polls are
+  never seen. Those skipped changes count as lost.
+
+## The four designs
+
+| Design | How it remembers progress |
+|---|---|
+| `polling` | Asks for rows with a newer `updated_at` |
+| `ack_first` | Confirms to Postgres, then writes |
+| `write_first` | Writes, then confirms to Postgres |
+| `checkpoint` | Writes the data and its log position in one transaction, then confirms |
+
+## Run it
+
+Needs Python 3.10+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
+
+```bash
+pip install -e ".[dev]"
+pullplug run --design write_first --scenario after_write   # exit code 1: damage found
+pullplug run --design checkpoint --scenario random_time    # exit code 0
+pullplug measure                                           # everything, about 8 minutes
+pytest
+python -m http.server -d docs                              # demo at http://localhost:8000
+```
+
+Without Postgres, for example on Windows, use Docker. The `source_crash` scenario, `pytest` and
+`measure` still need a local install.
+
+```bash
+docker compose up -d
+export PULLPLUG_DSN="host=127.0.0.1 port=5599 user=postgres dbname=postgres"
+# PowerShell: $env:PULLPLUG_DSN = "host=127.0.0.1 port=5599 user=postgres dbname=postgres"
+pullplug run --design checkpoint --scenario random_time
+```
+
+`pullplug run` drops and recreates the `orders` and `truth` tables, so never point it at a database
+you care about.
+
+## How it works
+
+1. `source.py` starts Postgres and a writer that inserts, updates and deletes orders. A trigger keeps
+   a private record of every change, which is the truth to compare against.
+2. `pipeline.py` reads the change log through logical decoding and writes to DuckDB. It runs as its
+   own process and kills itself with SIGKILL at a chosen step.
+3. `pgoutput.py` decodes the binary change format built into Postgres, so no extension is needed.
+4. `experiment.py` restarts the pipeline after each kill, lets it catch up, and compares both sides.
+
+## Limits
+
+- One small table, no first copy of existing rows, and no handling of column changes.
+- `checkpoint` relies on a warehouse that can save data and position in one transaction.
+- Timing varies between runs, so counts for `polling` and `random_time` change slightly.
+- No damage in 360 crashes is evidence, not proof.
+
+## Coming soon
+
+- Copy existing rows first, then switch to the change log without a gap
+- Handle a new column arriving while the pipeline runs
+- Put Kafka between the two databases and repeat the same measurements

@@ -1,0 +1,9 @@
+# Only needed when Postgres is not installed, for example on Windows.
+services:
+  postgres:
+    image: postgres:17
+    command: postgres -c wal_level=logical
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5599:5432"

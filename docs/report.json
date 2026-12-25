@@ -1,0 +1,384 @@
+{
+ "crashes_per_run": 20,
+ "runs": 3,
+ "cells": {
+  "polling|no_crash": {
+   "crashes": 0,
+   "changes": 4848,
+   "lost": 796,
+   "repeated": 0,
+   "orders": 2293,
+   "wrong_orders": 414,
+   "revenue": 575474,
+   "revenue_errors": [
+    15615,
+    12857,
+    16568
+   ]
+  },
+  "polling|after_read": {
+   "crashes": 60,
+   "changes": 8031,
+   "lost": 1918,
+   "repeated": 0,
+   "orders": 3785,
+   "wrong_orders": 469,
+   "revenue": 962971,
+   "revenue_errors": [
+    42800,
+    37657,
+    30152
+   ]
+  },
+  "polling|during_write": {
+   "crashes": 60,
+   "changes": 7841,
+   "lost": 1895,
+   "repeated": 0,
+   "orders": 3700,
+   "wrong_orders": 459,
+   "revenue": 941658,
+   "revenue_errors": [
+    40297,
+    36681,
+    31928
+   ]
+  },
+  "polling|after_write": {
+   "crashes": 60,
+   "changes": 8292,
+   "lost": 1403,
+   "repeated": 0,
+   "orders": 3909,
+   "wrong_orders": 540,
+   "revenue": 990738,
+   "revenue_errors": [
+    47263,
+    42262,
+    34360
+   ]
+  },
+  "polling|random_time": {
+   "crashes": 60,
+   "changes": 11851,
+   "lost": 1732,
+   "repeated": 0,
+   "orders": 5575,
+   "wrong_orders": 850,
+   "revenue": 1418936,
+   "revenue_errors": [
+    52551,
+    51162,
+    59056
+   ]
+  },
+  "polling|source_crash": {
+   "crashes": 60,
+   "changes": 13017,
+   "lost": 1684,
+   "repeated": 0,
+   "orders": 6114,
+   "wrong_orders": 973,
+   "revenue": 1549977,
+   "revenue_errors": [
+    56409,
+    58354,
+    63988
+   ]
+  },
+  "ack_first|no_crash": {
+   "crashes": 0,
+   "changes": 4847,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2294,
+   "wrong_orders": 0,
+   "revenue": 581286,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "ack_first|after_read": {
+   "crashes": 60,
+   "changes": 7657,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3609,
+   "wrong_orders": 0,
+   "revenue": 917922,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "ack_first|during_write": {
+   "crashes": 60,
+   "changes": 7469,
+   "lost": 780,
+   "repeated": 0,
+   "orders": 3522,
+   "wrong_orders": 93,
+   "revenue": 898039,
+   "revenue_errors": [
+    -33222,
+    -34712,
+    -29211
+   ]
+  },
+  "ack_first|after_write": {
+   "crashes": 60,
+   "changes": 7544,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3557,
+   "wrong_orders": 0,
+   "revenue": 905470,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "ack_first|after_ack": {
+   "crashes": 60,
+   "changes": 7318,
+   "lost": 780,
+   "repeated": 0,
+   "orders": 3453,
+   "wrong_orders": 97,
+   "revenue": 878315,
+   "revenue_errors": [
+    -33222,
+    -34712,
+    -29211
+   ]
+  },
+  "ack_first|random_time": {
+   "crashes": 60,
+   "changes": 11887,
+   "lost": 233,
+   "repeated": 0,
+   "orders": 5594,
+   "wrong_orders": 145,
+   "revenue": 1421515,
+   "revenue_errors": [
+    -6596,
+    -15400,
+    -7762
+   ]
+  },
+  "ack_first|source_crash": {
+   "crashes": 60,
+   "changes": 12528,
+   "lost": 0,
+   "repeated": 26388,
+   "orders": 5888,
+   "wrong_orders": 0,
+   "revenue": 1490817,
+   "revenue_errors": [
+    811294,
+    865605,
+    1592225
+   ]
+  },
+  "write_first|no_crash": {
+   "crashes": 0,
+   "changes": 5220,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2471,
+   "wrong_orders": 0,
+   "revenue": 625386,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "write_first|after_read": {
+   "crashes": 60,
+   "changes": 7056,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3330,
+   "wrong_orders": 0,
+   "revenue": 846306,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "write_first|during_write": {
+   "crashes": 60,
+   "changes": 7170,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3381,
+   "wrong_orders": 0,
+   "revenue": 855553,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "write_first|after_write": {
+   "crashes": 60,
+   "changes": 7432,
+   "lost": 0,
+   "repeated": 780,
+   "orders": 3504,
+   "wrong_orders": 0,
+   "revenue": 891152,
+   "revenue_errors": [
+    34229,
+    41206,
+    36456
+   ]
+  },
+  "write_first|after_ack": {
+   "crashes": 60,
+   "changes": 7318,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3453,
+   "wrong_orders": 0,
+   "revenue": 876385,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "write_first|random_time": {
+   "crashes": 60,
+   "changes": 11661,
+   "lost": 0,
+   "repeated": 44,
+   "orders": 5490,
+   "wrong_orders": 0,
+   "revenue": 1396597,
+   "revenue_errors": [
+    3364,
+    3334,
+    0
+   ]
+  },
+  "write_first|source_crash": {
+   "crashes": 60,
+   "changes": 13018,
+   "lost": 0,
+   "repeated": 29984,
+   "orders": 6113,
+   "wrong_orders": 0,
+   "revenue": 1546737,
+   "revenue_errors": [
+    1066234,
+    1187702,
+    1463581
+   ]
+  },
+  "checkpoint|no_crash": {
+   "crashes": 0,
+   "changes": 4734,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2242,
+   "wrong_orders": 0,
+   "revenue": 566712,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|after_read": {
+   "crashes": 60,
+   "changes": 6943,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3278,
+   "wrong_orders": 0,
+   "revenue": 837818,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|during_write": {
+   "crashes": 60,
+   "changes": 7168,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3383,
+   "wrong_orders": 0,
+   "revenue": 856533,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|after_write": {
+   "crashes": 60,
+   "changes": 7432,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3504,
+   "wrong_orders": 0,
+   "revenue": 891152,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|after_ack": {
+   "crashes": 60,
+   "changes": 7652,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3614,
+   "wrong_orders": 0,
+   "revenue": 917617,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|random_time": {
+   "crashes": 60,
+   "changes": 11888,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 5593,
+   "wrong_orders": 0,
+   "revenue": 1421468,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|source_crash": {
+   "crashes": 60,
+   "changes": 12828,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 6028,
+   "wrong_orders": 0,
+   "revenue": 1524014,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}
