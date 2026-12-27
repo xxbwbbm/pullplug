@@ -10,6 +10,8 @@ moments, and counts what was lost, repeated or left wrong. It compares four comm
 
 `docs/` holds an interactive demo where you choose the design and the moment to pull the plug.
 
+![Pullplug demo: the plug is pulled after the write, 780 changes are repeated and revenue is off by 13%](docs/demo.png)
+
 ## Results
 
 Each cell is 60 kills (3 runs of 20) while orders keep changing, except the first row.
