@@ -7,7 +7,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .experiment import SCENARIOS, applies, run
+from .experiment import SCENARIOS, applies, run, run_first_copy
+from .first_copy import COPY_STEPS, METHODS
 from .pipeline import DESIGNS
 from .source import Cluster
 
@@ -25,10 +26,14 @@ def main(argv: list[str] | None = None) -> int:
     every = sub.add_parser("measure", help="run everything and rebuild docs/report.json")
     every.add_argument("--crashes", type=int, default=20)
     every.add_argument("--runs", type=int, default=3)
+    copy = sub.add_parser("first-copy", help="compare three ways to copy existing rows first")
+    copy.add_argument("--runs", type=int, default=5)
     args = parser.parse_args(argv)
 
     if args.command == "measure":
         return measure(args.crashes, args.runs)
+    if args.command == "first-copy":
+        return measure_first_copy(args.runs)
 
     if not applies(args.design, args.scenario):
         parser.error("polling sends no acknowledgement, so it cannot crash after one")
@@ -73,6 +78,26 @@ def measure(crashes: int, runs: int) -> int:
                 cell["revenue_errors"].append(result["revenue_error"])
     report = {"crashes_per_run": crashes, "runs": runs, "cells": cells}
     Path("docs/report.json").write_text(json.dumps(report, indent=1))
+    return 0
+
+
+def measure_first_copy(runs: int) -> int:
+    cluster = None if os.environ.get("PULLPLUG_DSN") else Cluster(5599)
+    dsn = cluster.dsn if cluster else os.environ["PULLPLUG_DSN"]
+    report = {}
+    try:
+        for method in METHODS:
+            for step in [None, *COPY_STEPS]:
+                results = [run_first_copy(dsn, method, step, seed) for seed in range(1, runs + 1)]
+                report[f"{method}|{step or 'no_crash'}"] = results
+                orders = sum(r["wrong_orders"] > 0 for r in results)
+                revenue = sum(r["revenue_error"] != 0 for r in results)
+                print(f"{method:16}{step or 'no_crash':13}orders wrong in {orders} of {runs} runs, "
+                      f"revenue wrong in {revenue}", flush=True)  # fmt: skip
+    finally:
+        if cluster:
+            cluster.close()
+    Path("docs/first_copy.json").write_text(json.dumps(report, indent=1))
     return 0
 
 

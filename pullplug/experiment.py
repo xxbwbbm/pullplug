@@ -11,9 +11,10 @@ from pathlib import Path
 import duckdb
 import psycopg
 
-from .pipeline import STEPS
+from .pipeline import SLOT, STEPS
 from .source import Cluster, Writer, reset
 
+EXISTING = 100_000  # orders already in the table before the first copy
 SCENARIOS = ["no_crash", *STEPS, "random_time", "source_crash"]
 
 
@@ -81,3 +82,34 @@ def compare(dsn: str, warehouse: str) -> dict:
         "revenue": expected,
         "revenue_error": int(revenue) - int(expected),
     }
+
+
+def run_first_copy(dsn: str, method: str, crash_step: str | None, seed: int) -> dict:
+    """Copy a table of 100,000 orders while it keeps changing, then follow the change log."""
+    reset(dsn)
+    with psycopg.connect(dsn, autocommit=True) as pg:
+        pg.execute("SELECT pg_drop_replication_slot(%s)", (SLOT,))
+        # High ids, so they never clash with the ones the writer hands out.
+        pg.execute(
+            "INSERT INTO orders (id, amount, version) "
+            "SELECT 1000000 + i, 10 + i %% 490, 1 FROM generate_series(1, %s) i",
+            (EXISTING,),
+        )
+    with tempfile.TemporaryDirectory() as folder:
+        warehouse = str(Path(folder) / "warehouse.duckdb")
+        shared = ["--dsn", dsn, "--warehouse", warehouse]
+        copy = [sys.executable, "-m", "pullplug.first_copy", *shared, "--method", method]
+        writer = Writer(dsn, seed)
+        writer.start()
+        time.sleep(1)
+        if crash_step:
+            code = subprocess.run([*copy, "--crash-step", crash_step], check=False).returncode
+            if code in (0, 1):
+                raise RuntimeError(f"The copy ended by itself with code {code}")
+        subprocess.run(copy, check=True, timeout=120)
+        time.sleep(1)
+        writer.finish()
+        follow = [sys.executable, "-m", "pullplug.pipeline", *shared, "--design", "checkpoint"]
+        subprocess.run([*follow, "--drain"], check=True, timeout=120)
+        result = compare(dsn, warehouse)
+    return {k: result[k] for k in ("orders", "wrong_orders", "revenue", "revenue_error")}

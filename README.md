@@ -3,7 +3,7 @@
 ![status: demo](https://img.shields.io/badge/status-demo-ffd21f) ![next version: coming soon](https://img.shields.io/badge/next%20version-coming%20soon-555)
 
 Status: **demo**. The crash test, the measurements and the web demo work today.
-**Coming soon:** a first copy of existing rows, column changes, and a version with Kafka.
+**Coming soon:** column changes and a version with Kafka.
 
 Pullplug copies changes from Postgres into a DuckDB warehouse, kills the pipeline at the worst
 moments, and counts what was lost, repeated or left wrong. It compares four common designs.
@@ -41,6 +41,22 @@ Each cell is 60 kills (3 runs of 20) while orders keep changing, except the firs
 | `write_first` | Writes, then confirms to Postgres |
 | `checkpoint` | Writes the data and its log position in one transaction, then confirms |
 
+## Copying the rows that already exist
+
+A real table is never empty when the pipeline is first switched on. The existing rows have to be
+copied while orders keep changing, and the hand-over to the change log is easy to get wrong.
+
+Each method ran 20 times on 100,000 existing orders, 15 of those with a crash during the copy.
+
+| Method | Orders wrong | Revenue wrong |
+|---|---|---|
+| `copy_then_slot`: copy, then start keeping the log | 20 of 20 runs | 20 of 20 runs |
+| `slot_then_copy`: start keeping the log, then copy | 0 of 20 runs | 8 of 20 runs |
+| `snapshot`: copy the table as it was when the log started | 0 of 20 runs | 0 of 20 runs |
+
+`slot_then_copy` is the one to watch for. It is right more often than not, so a single test can pass,
+and when it fails only the total is wrong.
+
 ## Run it
 
 Needs Python 3.10+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
@@ -49,6 +65,7 @@ Needs Python 3.10+ and Postgres 14+ installed. Each run starts its own temporary
 pip install -e ".[dev]"
 pullplug run --design write_first --scenario after_write   # exit code 1: damage found
 pullplug run --design checkpoint --scenario random_time    # exit code 0
+pullplug first-copy                                        # the first copy, about 4 minutes
 pullplug measure                                           # everything, about 8 minutes
 pytest
 python -m http.server -d docs                              # demo at http://localhost:8000
@@ -74,17 +91,17 @@ you care about.
 2. `pipeline.py` reads the change log through logical decoding and writes to DuckDB. It runs as its
    own process and kills itself with SIGKILL at a chosen step.
 3. `pgoutput.py` decodes the binary change format built into Postgres, so no extension is needed.
-4. `experiment.py` restarts the pipeline after each kill, lets it catch up, and compares both sides.
+4. `first_copy.py` copies existing rows using the snapshot Postgres exports with a new replication slot.
+5. `experiment.py` restarts the pipeline after each kill, lets it catch up, and compares both sides.
 
 ## Limits
 
-- One small table, no first copy of existing rows, and no handling of column changes.
+- One table, and no handling of column changes.
 - `checkpoint` relies on a warehouse that can save data and position in one transaction.
 - Timing varies between runs, so counts for `polling` and `random_time` change slightly.
 - No damage in 360 crashes is evidence, not proof.
 
 ## Coming soon
 
-- Copy existing rows first, then switch to the change log without a gap
 - Handle a new column arriving while the pipeline runs
 - Put Kafka between the two databases and repeat the same measurements

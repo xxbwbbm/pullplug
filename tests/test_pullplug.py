@@ -2,7 +2,8 @@ import struct
 
 import pytest
 
-from pullplug.experiment import SCENARIOS, run
+from pullplug.experiment import SCENARIOS, run, run_first_copy
+from pullplug.first_copy import COPY_STEPS
 from pullplug.pgoutput import Decoder, lsn_text
 from pullplug.source import Cluster
 
@@ -59,3 +60,14 @@ def test_write_first_repeats_changes_but_orders_look_right(cluster):
 
 def test_polling_keeps_deleted_orders_even_without_a_crash(cluster):
     assert run(cluster.dsn, "polling", "no_crash", 0, 1)["wrong_orders"] > 0
+
+
+@pytest.mark.parametrize("crash_step", [None, *COPY_STEPS])
+def test_snapshot_copy_leaves_no_gap(cluster, crash_step):
+    result = run_first_copy(cluster.dsn, "snapshot", crash_step, 1)
+    assert result["orders"] > 100_000
+    assert (result["wrong_orders"], result["revenue_error"]) == (0, 0)
+
+
+def test_copy_before_slot_loses_changes(cluster):
+    assert run_first_copy(cluster.dsn, "copy_then_slot", "after_copy", 1)["wrong_orders"] > 0
