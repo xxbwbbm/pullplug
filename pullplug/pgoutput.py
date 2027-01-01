@@ -13,7 +13,7 @@ UNCHANGED = object()
 
 @dataclass
 class Change:
-    op: str  # I, U or D
+    op: str  # I, U, D, or T for truncate, which has no rows
     old: dict | None
     new: dict | None
     types: dict[str, int] = field(default_factory=dict)  # column name to Postgres type id
@@ -39,6 +39,8 @@ class Decoder:
             self._relation(body)
         elif kind in "IUD":
             self.current.append(self._change(kind, body))
+        elif kind == "T":  # the publication holds one table, so it can only be that one
+            self.current.append(Change(kind, None, None))
         elif kind == "C":
             _flags, _commit_lsn, end_lsn, _time = struct.unpack("!bqqq", body[:25])
             return Transaction(end_lsn, self.current)

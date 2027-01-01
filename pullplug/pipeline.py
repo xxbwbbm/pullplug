@@ -99,40 +99,35 @@ class Pipeline:
 
     def _apply(self, changes: list[Change]) -> None:
         """Record every change, bring the orders table up to date and move the running total."""
-        events, latest, delta = [], {}, 0
+        types = {name: type_id for c in changes for name, type_id in c.types.items()}
+        columns = add_columns(self.wh, types)
+        events, latest, delta, truncated = [], {}, 0, False
         for c in changes:
+            if c.op == "T":  # nothing before it counts any more, except as an event
+                latest, delta, truncated = {}, 0, True
+                continue
             row = c.new or c.old
             events.append((c.op, int(row["id"]), int(row["version"])))
-            latest[int(row["id"])] = c.new
-            delta += int(c.new["amount"]) if c.new else 0
-            delta -= int(c.old["amount"]) if c.old else 0
+            if c.old:  # first, because an update can move a row to another id
+                latest[int(c.old["id"])] = None
+                delta -= int(c.old["amount"])
+            if c.new:
+                latest[int(c.new["id"])] = c.new
+                delta += int(c.new["amount"])
         self._insert("INSERT INTO events VALUES", events)
         self.plug.at("during_write")
-        ids = ",".join(str(id_) for id_ in latest)
-        if ids:
+        if truncated:
+            self.wh.execute("DELETE FROM orders")
+            self.wh.execute("UPDATE totals SET revenue = 0")
+        elif latest:
+            ids = ",".join(str(id_) for id_ in latest)
             self.wh.execute(f"DELETE FROM orders WHERE id IN ({ids})")
         rows = [row for row in latest.values() if row]
-        columns = self._columns(changes)
         names = ", ".join(_quote(c) for c in columns)
         self._insert(
             f"INSERT INTO orders ({names}) VALUES", [tuple(r.get(c) for c in columns) for r in rows]
         )
         self.wh.execute("UPDATE totals SET revenue = revenue + ?", [delta])
-
-    def _columns(self, changes: list[Change]) -> list[str]:
-        """The warehouse columns, after adding any that are new in the source.
-
-        This happens inside the batch's transaction, so a crash undoes the new column together
-        with the rows that needed it. Columns dropped in the source stay, and are empty from then on.
-        """
-        known = [row[0] for row in self.wh.execute("DESCRIBE orders").fetchall()]
-        for change in changes:
-            for name, type_id in change.types.items():
-                if name not in known and name not in NOT_COPIED:
-                    kind = TYPES.get(type_id, "VARCHAR")
-                    self.wh.execute(f"ALTER TABLE orders ADD COLUMN {_quote(name)} {kind}")
-                    known.append(name)
-        return known
 
     def _insert(self, statement: str, rows: list[tuple]) -> None:
         if rows:
@@ -153,7 +148,7 @@ class Pipeline:
         known = dict(self.wh.execute("SELECT id, amount FROM orders").fetchall())
         changes = []
         for id_, amount, version, _ in rows:
-            old = {"amount": known[id_]} if id_ in known else None
+            old = {"id": id_, "amount": known[id_]} if id_ in known else None
             new = {"id": id_, "amount": amount, "version": version}
             changes.append(Change("U" if old else "I", old, new))
         self.wh.execute("BEGIN")
@@ -162,6 +157,29 @@ class Pipeline:
         self.wh.execute("COMMIT")
         self.plug.at("after_write")
         return True
+
+
+def add_columns(wh: duckdb.DuckDBPyConnection, types: dict[str, int]) -> list[str]:
+    """Add the source columns that the warehouse lacks, and return all warehouse columns.
+
+    `types` maps column names to Postgres type ids. Call this inside the transaction that writes the
+    rows, so a crash undoes the new column together with the rows that needed it. Columns dropped in
+    the source stay, and are empty from then on. Names that differ only in letter case are an error,
+    because DuckDB cannot tell them apart.
+    """
+    known = [row[0] for row in wh.execute("DESCRIBE orders").fetchall()]
+    for name, type_id in types.items():
+        if name not in known and name not in NOT_COPIED:
+            for other in known:
+                if other.encode().lower() == name.encode().lower():  # like DuckDB, only A to Z
+                    raise RuntimeError(
+                        f"Columns {_quote(other)} and {_quote(name)} differ only in letter case, "
+                        "and DuckDB cannot store both"
+                    )
+            kind = TYPES.get(type_id, "VARCHAR")
+            wh.execute(f"ALTER TABLE orders ADD COLUMN {_quote(name)} {kind}")
+            known.append(name)
+    return known
 
 
 def _quote(name: str) -> str:

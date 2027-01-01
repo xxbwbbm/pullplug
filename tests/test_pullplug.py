@@ -9,14 +9,7 @@ import pytest
 from pullplug.experiment import SCENARIOS, run, run_first_copy
 from pullplug.first_copy import COPY_STEPS
 from pullplug.pgoutput import Decoder, lsn_text
-from pullplug.source import Cluster, reset
-
-
-@pytest.fixture(scope="module")
-def cluster():
-    c = Cluster(5611)
-    yield c
-    c.close()
+from pullplug.source import reset
 
 
 def test_lsn_text():

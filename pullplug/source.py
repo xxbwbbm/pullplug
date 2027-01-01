@@ -3,6 +3,7 @@
 import os
 import random
 import shutil
+import socket
 import subprocess
 import tempfile
 import threading
@@ -38,7 +39,7 @@ CREATE PUBLICATION {PUBLICATION} FOR TABLE orders;
 class Cluster:
     """A throwaway Postgres server. Set PULLPLUG_DSN to use a running one instead."""
 
-    def __init__(self, port: int):
+    def __init__(self):
         found = shutil.which("initdb") or next(
             iter(sorted(Path("/usr/lib/postgresql").glob("*/bin/initdb"), reverse=True)), None
         )
@@ -46,8 +47,8 @@ class Cluster:
             raise RuntimeError("Postgres not found. Install it, or set PULLPLUG_DSN.")
         self.bin = Path(found).parent
         self.dir = Path(tempfile.mkdtemp(prefix="pullplug-"))
-        self.port = port
-        self.dsn = f"host=127.0.0.1 port={port} user=postgres dbname=postgres"
+        self.port = _free_port()
+        self.dsn = f"host=127.0.0.1 port={self.port} user=postgres dbname=postgres"
         if os.name == "posix" and os.geteuid() == 0:  # Postgres refuses to run as root
             shutil.chown(self.dir, "postgres")
         self._run("initdb", "-D", str(self.dir / "db"), "-U", "postgres", "-A", "trust")
@@ -72,6 +73,18 @@ class Cluster:
     def close(self) -> None:
         self._run("pg_ctl", "-D", str(self.dir / "db"), "-m", "immediate", "-w", "stop")
         shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def _free_port() -> int:
+    """Stays below the range that outgoing connections use, so a restart finds the port still free."""
+    while True:
+        port = random.randrange(20000, 30000)
+        with socket.socket() as s:
+            try:
+                s.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
 
 
 def reset(dsn: str) -> None:

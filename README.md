@@ -63,6 +63,9 @@ A column added to `orders` while the pipeline runs also appears in the warehouse
 same transaction as the first batch that carries it, so a crash leaves neither half behind. Columns
 dropped in the source stay in the warehouse and are empty for new rows.
 
+DuckDB ignores letter case in column names. If the source has both `amount` and `Amount`, the pipeline
+stops and names the two columns.
+
 ## Run it
 
 Needs Python 3.10+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
@@ -103,6 +106,9 @@ you care about.
 ## Limits
 
 - One table. Renamed columns and changed types are not handled, and `polling` ignores new columns.
+- Two columns that differ only in letter case cannot be copied. The pipeline stops with an error.
+- The primary key must not be `DEFERRABLE`. Swapping ids in one statement would then lose an order.
+- `polling` does not see a `TRUNCATE` or the old id of an order whose id changed.
 - A new column with a `DEFAULT` stays empty for old rows, because Postgres does not log them.
 - `checkpoint` relies on a warehouse that can save data and position in one transaction.
 - Timing varies between runs, so counts for `polling` and `random_time` change slightly.

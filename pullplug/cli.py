@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     dsn = os.environ.get("PULLPLUG_DSN")
     if dsn and args.scenario == "source_crash":
         parser.error("source_crash needs its own Postgres, so unset PULLPLUG_DSN")
-    cluster = None if dsn else Cluster(5599)
+    cluster = None if dsn else Cluster()
     try:
         dsn = dsn or cluster.dsn
         result = run(dsn, args.design, args.scenario, args.crashes, args.seed, cluster)
@@ -57,7 +57,7 @@ def measure(crashes: int, runs: int) -> int:
     cells: dict[str, dict] = {}
 
     def work(seed: int) -> list[tuple[str, dict]]:
-        cluster = Cluster(5600 + seed)
+        cluster = Cluster()
         try:
             out = []
             for design, scenario in jobs:
@@ -82,7 +82,7 @@ def measure(crashes: int, runs: int) -> int:
 
 
 def measure_first_copy(runs: int) -> int:
-    cluster = None if os.environ.get("PULLPLUG_DSN") else Cluster(5599)
+    cluster = None if os.environ.get("PULLPLUG_DSN") else Cluster()
     dsn = cluster.dsn if cluster else os.environ["PULLPLUG_DSN"]
     report = {}
     try:
