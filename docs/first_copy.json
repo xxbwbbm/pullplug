@@ -1,330 +1,138 @@
 {
  "copy_then_slot|no_crash": [
   {
-   "orders": 100605,
-   "wrong_orders": 27,
-   "revenue": 25593830,
-   "revenue_error": -4570
+   "orders": 100661,
+   "wrong_orders": 35,
+   "revenue": 25607952,
+   "revenue_error": -4822
   },
   {
-   "orders": 100581,
-   "wrong_orders": 13,
-   "revenue": 25595311,
-   "revenue_error": -7057
+   "orders": 100652,
+   "wrong_orders": 40,
+   "revenue": 25610880,
+   "revenue_error": -9497
   },
   {
-   "orders": 100594,
-   "wrong_orders": 26,
-   "revenue": 25587315,
-   "revenue_error": -2916
+   "orders": 100648,
+   "wrong_orders": 31,
+   "revenue": 25602531,
+   "revenue_error": -5603
   },
   {
-   "orders": 100575,
-   "wrong_orders": 24,
-   "revenue": 25594306,
-   "revenue_error": -4318
+   "orders": 100650,
+   "wrong_orders": 35,
+   "revenue": 25613795,
+   "revenue_error": -10286
   },
   {
-   "orders": 100580,
-   "wrong_orders": 22,
-   "revenue": 25585358,
-   "revenue_error": -4616
+   "orders": 100651,
+   "wrong_orders": 41,
+   "revenue": 25604584,
+   "revenue_error": -6344
   }
  ],
  "copy_then_slot|after_slot": [
   {
-   "orders": 100661,
-   "wrong_orders": 23,
-   "revenue": 25607952,
-   "revenue_error": -4451
+   "orders": 100715,
+   "wrong_orders": 35,
+   "revenue": 25621187,
+   "revenue_error": -4399
   },
   {
-   "orders": 100652,
-   "wrong_orders": 17,
-   "revenue": 25610880,
-   "revenue_error": -8010
+   "orders": 100688,
+   "wrong_orders": 39,
+   "revenue": 25622320,
+   "revenue_error": -9497
   },
   {
-   "orders": 100648,
-   "wrong_orders": 22,
-   "revenue": 25602531,
-   "revenue_error": -2557
+   "orders": 100682,
+   "wrong_orders": 36,
+   "revenue": 25608464,
+   "revenue_error": -6211
   },
   {
-   "orders": 100613,
-   "wrong_orders": 23,
-   "revenue": 25605825,
-   "revenue_error": -3078
+   "orders": 100704,
+   "wrong_orders": 30,
+   "revenue": 25627724,
+   "revenue_error": -8147
   },
   {
-   "orders": 100651,
-   "wrong_orders": 27,
-   "revenue": 25604584,
-   "revenue_error": -4885
+   "orders": 100702,
+   "wrong_orders": 39,
+   "revenue": 25618243,
+   "revenue_error": -6344
   }
  ],
  "copy_then_slot|during_copy": [
   {
-   "orders": 100661,
-   "wrong_orders": 28,
-   "revenue": 25607952,
-   "revenue_error": -4122
+   "orders": 100749,
+   "wrong_orders": 44,
+   "revenue": 25627600,
+   "revenue_error": -8290
   },
   {
-   "orders": 100652,
-   "wrong_orders": 24,
-   "revenue": 25610880,
-   "revenue_error": -5238
+   "orders": 100740,
+   "wrong_orders": 48,
+   "revenue": 25634416,
+   "revenue_error": -9003
   },
   {
-   "orders": 100648,
-   "wrong_orders": 26,
-   "revenue": 25602531,
-   "revenue_error": -6567
+   "orders": 100717,
+   "wrong_orders": 37,
+   "revenue": 25615436,
+   "revenue_error": -7690
   },
   {
-   "orders": 100631,
-   "wrong_orders": 18,
-   "revenue": 25609293,
-   "revenue_error": -5034
+   "orders": 100739,
+   "wrong_orders": 46,
+   "revenue": 25638871,
+   "revenue_error": -6474
   },
   {
-   "orders": 100651,
-   "wrong_orders": 26,
-   "revenue": 25604584,
-   "revenue_error": -5300
+   "orders": 100719,
+   "wrong_orders": 41,
+   "revenue": 25621161,
+   "revenue_error": -6497
   }
  ],
  "copy_then_slot|after_copy": [
   {
-   "orders": 100643,
-   "wrong_orders": 81,
-   "revenue": 25603444,
-   "revenue_error": -10709
+   "orders": 100715,
+   "wrong_orders": 101,
+   "revenue": 25621187,
+   "revenue_error": -16302
   },
   {
-   "orders": 100616,
-   "wrong_orders": 64,
-   "revenue": 25603642,
-   "revenue_error": -19224
+   "orders": 100688,
+   "wrong_orders": 103,
+   "revenue": 25622320,
+   "revenue_error": -21515
   },
   {
-   "orders": 100631,
-   "wrong_orders": 64,
-   "revenue": 25598432,
-   "revenue_error": -10025
+   "orders": 100699,
+   "wrong_orders": 82,
+   "revenue": 25611936,
+   "revenue_error": -18915
   },
   {
-   "orders": 100631,
-   "wrong_orders": 71,
-   "revenue": 25609293,
-   "revenue_error": -16792
+   "orders": 100704,
+   "wrong_orders": 86,
+   "revenue": 25627724,
+   "revenue_error": -21102
   },
   {
-   "orders": 100633,
-   "wrong_orders": 80,
-   "revenue": 25599673,
-   "revenue_error": -14589
+   "orders": 100686,
+   "wrong_orders": 101,
+   "revenue": 25614542,
+   "revenue_error": -18890
   }
  ],
  "slot_then_copy|no_crash": [
   {
-   "orders": 100587,
-   "wrong_orders": 0,
-   "revenue": 25588329,
-   "revenue_error": 1044
-  },
-  {
-   "orders": 100598,
-   "wrong_orders": 0,
-   "revenue": 25600324,
-   "revenue_error": 831
-  },
-  {
-   "orders": 100577,
-   "wrong_orders": 0,
-   "revenue": 25582204,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100575,
-   "wrong_orders": 0,
-   "revenue": 25594306,
-   "revenue_error": 50
-  },
-  {
-   "orders": 100580,
-   "wrong_orders": 0,
-   "revenue": 25585358,
-   "revenue_error": 0
-  }
- ],
- "slot_then_copy|after_slot": [
-  {
-   "orders": 100643,
-   "wrong_orders": 0,
-   "revenue": 25603444,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100633,
-   "wrong_orders": 0,
-   "revenue": 25608480,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100613,
-   "wrong_orders": 0,
-   "revenue": 25592820,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100631,
-   "wrong_orders": 0,
-   "revenue": 25609293,
-   "revenue_error": 354
-  },
-  {
-   "orders": 100651,
-   "wrong_orders": 0,
-   "revenue": 25604584,
-   "revenue_error": -85
-  }
- ],
- "slot_then_copy|during_copy": [
-  {
    "orders": 100679,
    "wrong_orders": 0,
    "revenue": 25612815,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100652,
-   "wrong_orders": 0,
-   "revenue": 25610880,
-   "revenue_error": 767
-  },
-  {
-   "orders": 100648,
-   "wrong_orders": 0,
-   "revenue": 25602531,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100668,
-   "wrong_orders": 0,
-   "revenue": 25618306,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100669,
-   "wrong_orders": 0,
-   "revenue": 25609277,
-   "revenue_error": 0
-  }
- ],
- "slot_then_copy|after_copy": [
-  {
-   "orders": 100643,
-   "wrong_orders": 0,
-   "revenue": 25603444,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100633,
-   "wrong_orders": 0,
-   "revenue": 25608480,
-   "revenue_error": 481
-  },
-  {
-   "orders": 100631,
-   "wrong_orders": 0,
-   "revenue": 25598432,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100613,
-   "wrong_orders": 0,
-   "revenue": 25605825,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100616,
-   "wrong_orders": 0,
-   "revenue": 25594180,
-   "revenue_error": -143
-  }
- ],
- "snapshot|no_crash": [
-  {
-   "orders": 100605,
-   "wrong_orders": 0,
-   "revenue": 25593830,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100598,
-   "wrong_orders": 0,
-   "revenue": 25600324,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100577,
-   "wrong_orders": 0,
-   "revenue": 25582204,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100594,
-   "wrong_orders": 0,
-   "revenue": 25600007,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100616,
-   "wrong_orders": 0,
-   "revenue": 25594180,
-   "revenue_error": 0
-  }
- ],
- "snapshot|after_slot": [
-  {
-   "orders": 100661,
-   "wrong_orders": 0,
-   "revenue": 25607952,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100652,
-   "wrong_orders": 0,
-   "revenue": 25610880,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100631,
-   "wrong_orders": 0,
-   "revenue": 25598432,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100631,
-   "wrong_orders": 0,
-   "revenue": 25609293,
-   "revenue_error": 0
-  },
-  {
-   "orders": 100633,
-   "wrong_orders": 0,
-   "revenue": 25599673,
-   "revenue_error": 0
-  }
- ],
- "snapshot|during_copy": [
-  {
-   "orders": 100661,
-   "wrong_orders": 0,
-   "revenue": 25607952,
-   "revenue_error": 0
+   "revenue_error": 1369
   },
   {
    "orders": 100652,
@@ -351,7 +159,103 @@
    "revenue_error": 0
   }
  ],
- "snapshot|after_copy": [
+ "slot_then_copy|after_slot": [
+  {
+   "orders": 100715,
+   "wrong_orders": 0,
+   "revenue": 25621187,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100706,
+   "wrong_orders": 0,
+   "revenue": 25627147,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100699,
+   "wrong_orders": 0,
+   "revenue": 25611936,
+   "revenue_error": 570
+  },
+  {
+   "orders": 100704,
+   "wrong_orders": 0,
+   "revenue": 25627724,
+   "revenue_error": 1148
+  },
+  {
+   "orders": 100702,
+   "wrong_orders": 0,
+   "revenue": 25618243,
+   "revenue_error": 0
+  }
+ ],
+ "slot_then_copy|during_copy": [
+  {
+   "orders": 100749,
+   "wrong_orders": 0,
+   "revenue": 25627600,
+   "revenue_error": 538
+  },
+  {
+   "orders": 100725,
+   "wrong_orders": 0,
+   "revenue": 25631243,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100734,
+   "wrong_orders": 0,
+   "revenue": 25619744,
+   "revenue_error": 1237
+  },
+  {
+   "orders": 100721,
+   "wrong_orders": 0,
+   "revenue": 25632723,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100735,
+   "wrong_orders": 0,
+   "revenue": 25625835,
+   "revenue_error": 0
+  }
+ ],
+ "slot_then_copy|after_copy": [
+  {
+   "orders": 100715,
+   "wrong_orders": 0,
+   "revenue": 25621187,
+   "revenue_error": 102
+  },
+  {
+   "orders": 100706,
+   "wrong_orders": 0,
+   "revenue": 25627147,
+   "revenue_error": 214
+  },
+  {
+   "orders": 100699,
+   "wrong_orders": 0,
+   "revenue": 25611936,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100704,
+   "wrong_orders": 0,
+   "revenue": 25627724,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100702,
+   "wrong_orders": 0,
+   "revenue": 25618243,
+   "revenue_error": 0
+  }
+ ],
+ "snapshot|no_crash": [
   {
    "orders": 100661,
    "wrong_orders": 0,
@@ -359,27 +263,123 @@
    "revenue_error": 0
   },
   {
-   "orders": 100633,
+   "orders": 100581,
    "wrong_orders": 0,
-   "revenue": 25608480,
+   "revenue": 25595311,
    "revenue_error": 0
   },
   {
-   "orders": 100631,
+   "orders": 100648,
    "wrong_orders": 0,
-   "revenue": 25598432,
+   "revenue": 25602531,
    "revenue_error": 0
   },
   {
-   "orders": 100631,
+   "orders": 100650,
    "wrong_orders": 0,
-   "revenue": 25609293,
+   "revenue": 25613795,
    "revenue_error": 0
   },
   {
-   "orders": 100651,
+   "orders": 100669,
    "wrong_orders": 0,
-   "revenue": 25604584,
+   "revenue": 25609277,
+   "revenue_error": 0
+  }
+ ],
+ "snapshot|after_slot": [
+  {
+   "orders": 100715,
+   "wrong_orders": 0,
+   "revenue": 25621187,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100706,
+   "wrong_orders": 0,
+   "revenue": 25627147,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100699,
+   "wrong_orders": 0,
+   "revenue": 25611936,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100704,
+   "wrong_orders": 0,
+   "revenue": 25627724,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100702,
+   "wrong_orders": 0,
+   "revenue": 25618243,
+   "revenue_error": 0
+  }
+ ],
+ "snapshot|during_copy": [
+  {
+   "orders": 100749,
+   "wrong_orders": 0,
+   "revenue": 25627600,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100740,
+   "wrong_orders": 0,
+   "revenue": 25634416,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100717,
+   "wrong_orders": 0,
+   "revenue": 25615436,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100739,
+   "wrong_orders": 0,
+   "revenue": 25638871,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100735,
+   "wrong_orders": 0,
+   "revenue": 25625835,
+   "revenue_error": 0
+  }
+ ],
+ "snapshot|after_copy": [
+  {
+   "orders": 100698,
+   "wrong_orders": 0,
+   "revenue": 25617755,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100706,
+   "wrong_orders": 0,
+   "revenue": 25627147,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100699,
+   "wrong_orders": 0,
+   "revenue": 25611936,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100704,
+   "wrong_orders": 0,
+   "revenue": 25627724,
+   "revenue_error": 0
+  },
+  {
+   "orders": 100702,
+   "wrong_orders": 0,
+   "revenue": 25618243,
    "revenue_error": 0
   }
  ]

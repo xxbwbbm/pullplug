@@ -58,11 +58,15 @@ Each method ran 20 times on 100,000 existing orders, 15 of those with a crash du
 | Method | Orders wrong | Revenue wrong |
 |---|---|---|
 | `copy_then_slot`: copy, then start keeping the log | 20 of 20 runs | 20 of 20 runs |
-| `slot_then_copy`: start keeping the log, then copy | 0 of 20 runs | 8 of 20 runs |
+| `slot_then_copy`: start keeping the log, then copy | 0 of 20 runs | 7 of 20 runs |
 | `snapshot`: copy the table as it was when the log started | 0 of 20 runs | 0 of 20 runs |
 
 `slot_then_copy` is the one to watch for. It is right more often than not, so a single test can pass,
 and when it fails only the total is wrong.
+
+The copy takes every column except `updated_at` and generated columns. The change log leaves generated
+columns out as well. If the table is rewritten at the moment the copy starts, for example by `TRUNCATE`, the copy
+stops and asks to be run again.
 
 ## When the source gains a column
 

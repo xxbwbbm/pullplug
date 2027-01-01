@@ -16,10 +16,27 @@ from pathlib import Path
 import duckdb
 import psycopg
 
-from .pipeline import SLOT, WAREHOUSE, Plug
+from .pipeline import NOT_COPIED, SLOT, WAREHOUSE, Plug, _quote, add_columns
 
 METHODS = ["copy_then_slot", "slot_then_copy", "snapshot"]
 COPY_STEPS = ["after_slot", "during_copy", "after_copy"]
+
+# Generated columns are left out because the change log does not send them either.
+COLUMNS = """
+SELECT attname, atttypid::bigint FROM pg_attribute
+WHERE attrelid = 'orders'::regclass AND attnum > 0 AND NOT attisdropped AND attgenerated = ''
+ORDER BY attnum
+"""
+# pg_class is read as the snapshot saw it, the function looks at the table as it is now.
+REWRITTEN = """
+SELECT relfilenode <> pg_relation_filenode(oid) FROM pg_class WHERE oid = 'orders'::regclass
+"""
+# Every value is read as text first and converted by the insert, like values from the change log.
+# One thread, because a line break inside a value can mislead a reader that starts halfway.
+READ_CSV = """
+read_csv(?, auto_detect = false, header = false, columns = ?, max_line_size = ?, parallel = false,
+         delim = ',', quote = '"', escape = '"', new_line = '\\n', allow_quoted_nulls = false)
+"""
 
 
 class FirstCopy:
@@ -74,17 +91,32 @@ class FirstCopy:
     def _copy(self, snapshot: str | None = None) -> None:
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder) / "orders.csv"
-            with psycopg.connect(self.dsn) as con, file.open("wb") as out:
+            with psycopg.connect(self.dsn, client_encoding="utf8") as con, file.open("wb") as out:
                 con.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
                 if snapshot:
                     con.execute(f"SET TRANSACTION SNAPSHOT '{snapshot}'")
-                query = "COPY (SELECT id, amount, version FROM orders) TO STDOUT (FORMAT csv)"
+                con.execute("LOCK TABLE orders IN ACCESS SHARE MODE")  # no ALTER TABLE from here on
+                if con.execute(REWRITTEN).fetchone()[0]:  # its old rows are out of reach
+                    raise RuntimeError("The orders table was rewritten just now. Run the copy again")
+                found = con.execute(COLUMNS).fetchall()
+                types = {name: type_id for name, type_id in found if name not in NOT_COPIED}
+                names = ", ".join(_quote(name) for name in types)
+                longest = 0
+                # Quoting everything keeps NULL, the only thing without quotes, apart from any text.
+                query = f"COPY (SELECT {names} FROM orders) TO STDOUT (FORMAT csv, FORCE_QUOTE *)"
                 with con.cursor().copy(query) as rows:
-                    for chunk in rows:
-                        out.write(chunk)
+                    for row in rows:  # Postgres sends one row at a time
+                        out.write(row)
+                        longest = max(longest, len(row))
             # One transaction, so a crash leaves either no copy or a complete one.
             self.wh.execute("BEGIN")
-            self.wh.execute("INSERT INTO orders FROM read_csv(?, header = false)", [str(file)])
+            add_columns(self.wh, types)
+            columns = {f"c{i}": "VARCHAR" for i in range(len(types))}
+            # Converting inside read_csv would turn a date BC into one AD.
+            self.wh.execute(
+                f"CREATE TEMP TABLE raw AS FROM {READ_CSV}", [str(file), columns, longest + 1]
+            )
+            self.wh.execute(f"INSERT INTO orders ({names}) FROM raw")
             self.plug.at("during_copy")
             total = "SELECT coalesce(sum(amount), 0) FROM orders"
             self.wh.execute(f"UPDATE totals SET revenue = ({total})")
