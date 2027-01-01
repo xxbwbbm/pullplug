@@ -1,11 +1,15 @@
 import struct
+import subprocess
+import sys
 
+import duckdb
+import psycopg
 import pytest
 
 from pullplug.experiment import SCENARIOS, run, run_first_copy
 from pullplug.first_copy import COPY_STEPS
 from pullplug.pgoutput import Decoder, lsn_text
-from pullplug.source import Cluster
+from pullplug.source import Cluster, reset
 
 
 @pytest.fixture(scope="module")
@@ -71,3 +75,29 @@ def test_snapshot_copy_leaves_no_gap(cluster, crash_step):
 
 def test_copy_before_slot_loses_changes(cluster):
     assert run_first_copy(cluster.dsn, "copy_then_slot", "after_copy", 1)["wrong_orders"] > 0
+
+
+@pytest.mark.parametrize("crash_step", [None, "during_write", "after_write"])
+def test_new_columns_arrive_while_running(cluster, tmp_path, crash_step):
+    reset(cluster.dsn)
+    warehouse = str(tmp_path / "warehouse.duckdb")
+    command = [sys.executable, "-m", "pullplug.pipeline", "--dsn", cluster.dsn,
+               "--warehouse", warehouse, "--design", "checkpoint"]  # fmt: skip
+    with psycopg.connect(cluster.dsn, autocommit=True) as pg:
+        pg.execute("INSERT INTO orders (id, amount, version) VALUES (1, 10, 1), (2, 20, 1)")
+        subprocess.run([*command, "--drain"], check=True)
+        pg.execute('ALTER TABLE orders ADD COLUMN note text, ADD COLUMN "Gift wrap" boolean')
+        pg.execute("ALTER TABLE orders ALTER COLUMN note SET STORAGE EXTERNAL")
+        long_note = "x" * 9000  # large enough for Postgres to leave it out of later updates
+        pg.execute("INSERT INTO orders VALUES (3, 30, 1, now(), %s, true)", (long_note,))
+        pg.execute("UPDATE orders SET note = 'call first', version = 2 WHERE id = 1")
+        if crash_step:
+            subprocess.run([*command, "--crash-step", crash_step], check=False)
+        subprocess.run([*command, "--drain"], check=True)
+        pg.execute("UPDATE orders SET amount = 35, version = 2 WHERE id = 3")
+        subprocess.run([*command, "--drain"], check=True)
+        query = 'SELECT id, amount, version, note, "Gift wrap" FROM orders ORDER BY id'
+        expected = pg.execute(query).fetchall()
+    with duckdb.connect(warehouse, read_only=True) as wh:
+        assert wh.execute(query).fetchall() == expected
+        assert wh.execute("SELECT revenue FROM totals").fetchone()[0] == 65

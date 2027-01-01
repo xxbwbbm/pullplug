@@ -7,12 +7,16 @@ https://www.postgresql.org/docs/current/protocol-logicalrep-message-formats.html
 import struct
 from dataclasses import dataclass, field
 
+# Postgres leaves out a large value that an update did not touch. The old row still has it.
+UNCHANGED = object()
+
 
 @dataclass
 class Change:
     op: str  # I, U or D
     old: dict | None
     new: dict | None
+    types: dict[str, int] = field(default_factory=dict)  # column name to Postgres type id
 
 
 @dataclass
@@ -23,7 +27,7 @@ class Transaction:
 
 class Decoder:
     def __init__(self):
-        self.columns: dict[int, list[str]] = {}
+        self.columns: dict[int, dict[str, int]] = {}
         self.current: list[Change] = []
 
     def feed(self, data: bytes) -> Transaction | None:
@@ -46,20 +50,23 @@ class Decoder:
         pos = body.index(0, pos) + 1  # skip the table name
         count = struct.unpack_from("!H", body, pos + 1)[0]
         pos += 3
-        names = []
+        columns = {}
         for _ in range(count):
             end = body.index(0, pos + 1)
-            names.append(body[pos + 1 : end].decode())
+            columns[body[pos + 1 : end].decode()] = struct.unpack_from("!I", body, end + 1)[0]
             pos = end + 9  # zero byte, type id, type modifier
-        self.columns[relation] = names
+        self.columns[relation] = columns
 
     def _change(self, kind: str, body: bytes) -> Change:
-        names = self.columns[struct.unpack_from("!I", body)[0]]
+        columns = self.columns[struct.unpack_from("!I", body)[0]]
         pos, rows = 4, {}
         while pos < len(body):
             tag = chr(body[pos])  # N = new row, O or K = old row
-            rows[tag], pos = self._row(names, body, pos + 1)
-        return Change(kind, rows.get("O") or rows.get("K"), rows.get("N"))
+            rows[tag], pos = self._row(list(columns), body, pos + 1)
+        old, new = rows.get("O") or rows.get("K"), rows.get("N")
+        for name in [n for n, value in (new or {}).items() if value is UNCHANGED]:
+            new[name] = old.get(name) if old else None
+        return Change(kind, old, new, columns)
 
     @staticmethod
     def _row(names: list[str], body: bytes, pos: int) -> tuple[dict, int]:
@@ -73,8 +80,8 @@ class Decoder:
                 size = struct.unpack_from("!I", body, pos)[0]
                 row[name] = body[pos + 4 : pos + 4 + size].decode()
                 pos += 4 + size
-            else:  # n = null, u = large value that did not change
-                row[name] = None
+            else:
+                row[name] = UNCHANGED if tag == "u" else None
         return row, pos
 
 

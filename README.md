@@ -3,7 +3,7 @@
 ![status: demo](https://img.shields.io/badge/status-demo-ffd21f) ![next version: coming soon](https://img.shields.io/badge/next%20version-coming%20soon-555)
 
 Status: **demo**. The crash test, the measurements and the web demo work today.
-**Coming soon:** column changes and a version with Kafka.
+**Coming soon:** filling in old rows for a new column, and a version with Kafka.
 
 Pullplug copies changes from Postgres into a DuckDB warehouse, kills the pipeline at the worst
 moments, and counts what was lost, repeated or left wrong. It compares four common designs.
@@ -57,6 +57,12 @@ Each method ran 20 times on 100,000 existing orders, 15 of those with a crash du
 `slot_then_copy` is the one to watch for. It is right more often than not, so a single test can pass,
 and when it fails only the total is wrong.
 
+## When the source gains a column
+
+A column added to `orders` while the pipeline runs also appears in the warehouse. It is added in the
+same transaction as the first batch that carries it, so a crash leaves neither half behind. Columns
+dropped in the source stay in the warehouse and are empty for new rows.
+
 ## Run it
 
 Needs Python 3.10+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
@@ -96,12 +102,13 @@ you care about.
 
 ## Limits
 
-- One table, and no handling of column changes.
+- One table. Renamed columns and changed types are not handled, and `polling` ignores new columns.
+- A new column with a `DEFAULT` stays empty for old rows, because Postgres does not log them.
 - `checkpoint` relies on a warehouse that can save data and position in one transaction.
 - Timing varies between runs, so counts for `polling` and `random_time` change slightly.
 - No damage in 360 crashes is evidence, not proof.
 
 ## Coming soon
 
-- Handle a new column arriving while the pipeline runs
+- Fill in old rows when a new column has a `DEFAULT`
 - Put Kafka between the two databases and repeat the same measurements

@@ -32,6 +32,10 @@ INSERT INTO totals SELECT 0 WHERE NOT EXISTS (FROM totals);
 INSERT INTO progress SELECT 0, '-infinity' WHERE NOT EXISTS (FROM progress);
 """
 
+# Postgres type ids for columns added later. Anything else is kept as text, so nothing is rounded.
+TYPES = {16: "BOOLEAN", 20: "BIGINT", 21: "SMALLINT", 23: "INTEGER", 1082: "DATE"}
+NOT_COPIED = {"updated_at"}
+
 
 class Plug:
     """Kills this process at one step of one batch, with no chance to clean up."""
@@ -107,9 +111,28 @@ class Pipeline:
         ids = ",".join(str(id_) for id_ in latest)
         if ids:
             self.wh.execute(f"DELETE FROM orders WHERE id IN ({ids})")
-        rows = [(i, int(r["amount"]), int(r["version"])) for i, r in latest.items() if r]
-        self._insert("INSERT INTO orders VALUES", rows)
+        rows = [row for row in latest.values() if row]
+        columns = self._columns(changes)
+        names = ", ".join(_quote(c) for c in columns)
+        self._insert(
+            f"INSERT INTO orders ({names}) VALUES", [tuple(r.get(c) for c in columns) for r in rows]
+        )
         self.wh.execute("UPDATE totals SET revenue = revenue + ?", [delta])
+
+    def _columns(self, changes: list[Change]) -> list[str]:
+        """The warehouse columns, after adding any that are new in the source.
+
+        This happens inside the batch's transaction, so a crash undoes the new column together
+        with the rows that needed it. Columns dropped in the source stay, and are empty from then on.
+        """
+        known = [row[0] for row in self.wh.execute("DESCRIBE orders").fetchall()]
+        for change in changes:
+            for name, type_id in change.types.items():
+                if name not in known and name not in NOT_COPIED:
+                    kind = TYPES.get(type_id, "VARCHAR")
+                    self.wh.execute(f"ALTER TABLE orders ADD COLUMN {_quote(name)} {kind}")
+                    known.append(name)
+        return known
 
     def _insert(self, statement: str, rows: list[tuple]) -> None:
         if rows:
@@ -139,6 +162,10 @@ class Pipeline:
         self.wh.execute("COMMIT")
         self.plug.at("after_write")
         return True
+
+
+def _quote(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
 
 
 def main() -> None:
