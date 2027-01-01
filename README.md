@@ -10,27 +10,34 @@ moments, and counts what was lost, repeated or left wrong. It compares four comm
 
 `docs/` holds an interactive demo where you choose the design and the moment to pull the plug.
 
-![Pullplug demo: the plug is pulled after the write, 780 changes are repeated and revenue is off by 13%](docs/demo.png)
+![Pullplug demo: the plug is pulled after the write, 780 changes are repeated and revenue is off by 14%](docs/demo.png)
 
 ## Results
 
-Each cell is 60 kills (3 runs of 20) while orders keep changing, except the first row.
+Each cell is 3 runs of 20 crashes while orders keep changing, except the first row. In the last row
+Postgres itself crashes and the pipeline stops because it lost its connection. In the others the
+pipeline is killed.
 
-| Power cut | polling | ack_first | write_first | checkpoint |
+| Crash | polling | ack_first | write_first | checkpoint |
 |---|---|---|---|---|
-| No crash | 796 lost | OK | OK | OK |
-| After reading | 1,918 lost | OK | OK | OK |
-| During the write | 1,895 lost | 780 lost | OK | OK |
-| After the write | 1,403 lost | OK | 780 repeated | OK |
+| No crash | 596 lost | OK | OK | OK |
+| After reading | 1,222 lost | OK | OK | OK |
+| During the write | 1,269 lost | 780 lost | OK | OK |
+| After the write | 933 lost | OK | 780 repeated | OK |
 | After the confirm | not used | 780 lost | OK | OK |
-| At random times | 1,732 lost | 233 lost | 44 repeated | OK |
-| Postgres crashes too | 1,684 lost | 26,388 repeated | 29,984 repeated | OK |
+| At random times | 1,333 lost | 228 lost | 14 repeated | OK |
+| Postgres crashes | 1,436 lost | 32,900 repeated | 34,991 repeated | OK |
 
-- **checkpoint** came through 360 crashes and 58,645 changes with nothing lost or repeated.
+- **checkpoint** came through 300 kills, 60 Postgres crashes and 60,728 changes with nothing
+  lost or repeated.
 - **write_first** leaves the orders table correct while the revenue total is wrong. Comparing tables
   would not reveal it.
 - **polling** goes wrong with no crash at all: deleted orders stay, and changes between two polls are
   never seen. Those skipped changes count as lost.
+
+Earlier versions of this table showed too many lost changes for `polling`: an order that was added and
+then updated between two polls counted as lost although its latest version had arrived. The counting is
+fixed and this table was measured again.
 
 ## The four designs
 
@@ -111,8 +118,8 @@ you care about.
 - `polling` does not see a `TRUNCATE` or the old id of an order whose id changed.
 - A new column with a `DEFAULT` stays empty for old rows, because Postgres does not log them.
 - `checkpoint` relies on a warehouse that can save data and position in one transaction.
-- Timing varies between runs, so counts for `polling` and `random_time` change slightly.
-- No damage in 360 crashes is evidence, not proof.
+- Timing varies between runs, so the counts for `polling`, random kills and Postgres crashes change.
+- No damage in 300 kills and 60 Postgres crashes is evidence, not proof.
 
 ## Coming soon
 

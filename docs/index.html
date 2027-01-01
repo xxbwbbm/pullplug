@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="band" id="tool">
   <div style="display:grid;gap:8px">
     <h1>Pull the plug on a data pipeline. Count what breaks.</h1>
-    <p>The pipeline copies every change to an orders table from Postgres into a warehouse. The figures come from really killing it, 60 times per case.</p>
+    <p>The pipeline copies every change to an orders table from Postgres into a warehouse. The figures come from 60 real crashes per case.</p>
   </div>
   <div class="designs" id="designs" role="group" aria-label="Pipeline design"></div>
   <div class="cord" id="cord" role="group" aria-label="Where to cut the power"></div>
@@ -76,7 +76,7 @@ td.bad{background:var(--bad);color:#fff}
 </style>
 <section class="band">
   <h2>Only one design comes through every case</h2>
-  <p class="dim" style="margin-top:8px">Damage after 60 crashes in each case but the first. “OK” means every change arrived once and the revenue total matches the source.</p>
+  <p class="dim" style="margin-top:8px">Damage after 60 crashes in each case but the first. The last row crashes Postgres, the others kill the pipeline. “OK” means every change arrived once and the revenue total matches the source.</p>
   <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
 </section>
 
@@ -100,7 +100,7 @@ td.bad{background:var(--bad);color:#fff}
     <div>
       <h2>What this does not cover</h2>
       <p>One table, no renamed columns or changed types, and a warehouse that supports transactions. The first copy of existing rows and new columns are covered in the README. It is a test bench, not a tool to run in production.</p>
-      <p>The numbers show no damage was seen in 360 crashes. They do not prove none is possible.</p>
+      <p>The numbers show no damage was seen in 300 kills and 60 Postgres crashes. They do not prove none is possible.</p>
     </div>
   </div>
 </section>
@@ -113,7 +113,7 @@ td.bad{background:var(--bad);color:#fff}
     ack_first: ['Confirm, then write', 'Tells Postgres first'],
     write_first: ['Write, then confirm', 'Tells Postgres last'],
     checkpoint: ['Write with position', 'Saves its place together with the data']};
-  const cases = {no_crash: 'No crash', after_read: 'After reading', during_write: 'During the write', after_write: 'After the write', after_ack: 'After the confirm', random_time: 'At random times', source_crash: 'Postgres crashes too'};
+  const cases = {no_crash: 'No crash', after_read: 'After reading', during_write: 'During the write', after_write: 'After the write', after_ack: 'After the confirm', random_time: 'At random times', source_crash: 'Postgres crashes'};
   const read = ['Read a batch', 'Changes from the Postgres log'], ack = ['Confirm to Postgres', 'It may now forget the batch'];
   const steps = {
     polling: [['Ask for new rows', 'updated_at is later than last time'], 'after_read', ['Write', 'Rows and the latest timestamp'], 'after_write'],
@@ -143,7 +143,7 @@ td.bad{background:var(--bad);color:#fff}
     $('other').innerHTML = ['no_crash', 'random_time', 'source_crash'].map(c => btn('c-' + c, `data-c="${c}"`, s.c === c, cases[c])).join('');
     const x = cell(s.d, s.c), rev = off(x) / x.revenue * 100;
     const fig = [[x.lost, n(x.lost), 'changes lost'], [x.repeated, n(x.repeated), 'changes repeated'], [x.wrong_orders, n(x.wrong_orders), 'orders wrong'], [rev, (rev && rev < 10 ? rev.toFixed(1) : n(rev)) + '%', 'revenue total off by']];
-    $('out').innerHTML = `<div><h3>${designs[s.d][0]}: ${cases[s.c].toLowerCase()}</h3><p style="margin-top:8px">${story(x)}</p><p style="margin-top:8px;font-size:15px;color:#cfcdc4">${n(x.changes)} changes, ${n(x.orders)} orders, ${x.crashes || 'no'} crashes</p></div>` +
+    $('out').innerHTML = `<div><h3>${designs[s.d][0]}: ${cases[s.c].toLowerCase()}</h3><p style="margin-top:8px">${story(x)}</p><p style="margin-top:8px;font-size:15px;color:#cfcdc4">${n(x.changes)} changes, ${n(x.orders)} orders, ${x.kills ? x.kills + ' kills' : x.postgres_crashes ? x.postgres_crashes + ' Postgres crashes' : 'no crashes'}</p></div>` +
       `<dl>${fig.map(([v, t, l]) => `<div class="${v ? 'hit' : ''}"><dt>${l}</dt><dd class="big">${t}</dd></div>`).join('')}</dl>`;
   }
   $('tool').addEventListener('click', e => {
@@ -153,7 +153,7 @@ td.bad{background:var(--bad);color:#fff}
   });
   fetch('report.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(r => {
     R = r; render();
-    $('heads').innerHTML = '<th scope="col">Power cut</th>' + Object.values(designs).map(d => `<th scope="col">${d[0]}</th>`).join('');
+    $('heads').innerHTML = '<th scope="col">Crash</th>' + Object.values(designs).map(d => `<th scope="col">${d[0]}</th>`).join('');
     $('rows').innerHTML = Object.entries(cases).map(([c, name]) => `<tr><th scope="row">${name}</th>` + Object.keys(designs).map(d => {
       const x = cell(d, c); if (!x) return '<td class="dim">Not used</td>';
       return x.lost || x.repeated ? `<td class="bad">${x.lost ? `<b>${n(x.lost)}</b>lost` : `<b>${n(x.repeated)}</b>repeated`}</td>` : '<td>OK</td>'; }).join('') + '</tr>').join('');

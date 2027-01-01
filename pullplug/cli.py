@@ -12,7 +12,8 @@ from .first_copy import COPY_STEPS, METHODS
 from .pipeline import DESIGNS
 from .source import Cluster
 
-SUMMED = ["crashes", "changes", "lost", "repeated", "orders", "wrong_orders", "revenue"]
+SUMMED = ["kills", "postgres_crashes", "changes", "lost", "repeated", "orders", "wrong_orders",
+          "revenue"]  # fmt: skip
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
         if cluster:
             cluster.close()
     for key, value in result.items():
-        print(f"{key.replace('_', ' '):14}{value:>10,}")
+        print(f"{key.replace('_', ' '):17}{value:>10,}")
     return 1 if result["lost"] or result["repeated"] or result["revenue_error"] else 0
 
 
