@@ -10,6 +10,9 @@ from dataclasses import dataclass, field
 # Postgres leaves out a large value that an update did not touch. The old row still has it.
 UNCHANGED = object()
 
+UINT16, UINT32 = struct.Struct("!H").unpack_from, struct.Struct("!I").unpack_from
+OLD, KEY, NEW, TEXT, LEFT_OUT = b"OKNtu"
+
 
 @dataclass
 class Change:
@@ -27,7 +30,7 @@ class Transaction:
 
 class Decoder:
     def __init__(self):
-        self.columns: dict[int, dict[str, int]] = {}
+        self.columns: dict[int, tuple[dict[str, int], list[str]]] = {}
         self.current: list[Change] = []
 
     def feed(self, data: bytes) -> Transaction | None:
@@ -57,33 +60,34 @@ class Decoder:
             end = body.index(0, pos + 1)
             columns[body[pos + 1 : end].decode()] = struct.unpack_from("!I", body, end + 1)[0]
             pos = end + 9  # zero byte, type id, type modifier
-        self.columns[relation] = columns
+        self.columns[relation] = columns, list(columns)
 
     def _change(self, kind: str, body: bytes) -> Change:
-        columns = self.columns[struct.unpack_from("!I", body)[0]]
+        columns, names = self.columns[UINT32(body)[0]]
         pos, rows = 4, {}
         while pos < len(body):
-            tag = chr(body[pos])  # N = new row, O or K = old row
-            rows[tag], pos = self._row(list(columns), body, pos + 1)
-        old, new = rows.get("O") or rows.get("K"), rows.get("N")
-        for name in [n for n, value in (new or {}).items() if value is UNCHANGED]:
-            new[name] = old.get(name) if old else None
+            tag = body[pos]  # N = new row, O or K = old row
+            rows[tag], pos = self._row(names, body, pos + 1)
+        old, new = rows.get(OLD) or rows.get(KEY), rows.get(NEW)
+        if new and UNCHANGED in new.values():
+            for name in [n for n, value in new.items() if value is UNCHANGED]:
+                new[name] = old.get(name) if old else None
         return Change(kind, old, new, columns)
 
     @staticmethod
     def _row(names: list[str], body: bytes, pos: int) -> tuple[dict, int]:
-        count = struct.unpack_from("!H", body, pos)[0]
+        count = UINT16(body, pos)[0]
         pos += 2
         row = {}
         for name in names[:count]:
-            tag = chr(body[pos])
+            tag = body[pos]
             pos += 1
-            if tag == "t":
-                size = struct.unpack_from("!I", body, pos)[0]
-                row[name] = body[pos + 4 : pos + 4 + size].decode()
-                pos += 4 + size
+            if tag == TEXT:
+                start = pos + 4
+                pos = start + UINT32(body, pos)[0]
+                row[name] = body[start:pos].decode()
             else:
-                row[name] = UNCHANGED if tag == "u" else None
+                row[name] = UNCHANGED if tag == LEFT_OUT else None
         return row, pos
 
 

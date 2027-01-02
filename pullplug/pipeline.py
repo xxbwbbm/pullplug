@@ -12,6 +12,7 @@ import argparse
 import os
 import signal
 import time
+from collections.abc import Sequence
 
 import duckdb
 import psycopg
@@ -21,7 +22,9 @@ from .pgoutput import Change, Decoder, Transaction, lsn_text
 DESIGNS = ["polling", "ack_first", "write_first", "checkpoint"]
 STEPS = ["after_read", "during_write", "after_write", "after_ack"]
 SLOT, PUBLICATION = "pullplug", "pullplug"
-BATCH = 40  # log messages per batch, about 13 changes; Postgres never splits a transaction
+# Log messages per batch, about 14,000 changes in small transactions. Larger ones are hardly faster,
+# see docs/speed.json. Postgres never splits a transaction, so a large one makes a larger batch.
+BATCH = 20_000
 
 WAREHOUSE = """
 CREATE TABLE IF NOT EXISTS orders (id BIGINT, amount BIGINT, version BIGINT);
@@ -49,11 +52,11 @@ class Plug:
 
 
 class Pipeline:
-    def __init__(self, dsn: str, warehouse: str, design: str, plug: Plug):
+    def __init__(self, dsn: str, warehouse: str, design: str, plug: Plug, batch: int = BATCH):
         self.pg = psycopg.connect(dsn, autocommit=True)
         self.wh = duckdb.connect(warehouse)
         self.wh.execute(WAREHOUSE)
-        self.design, self.plug = design, plug
+        self.design, self.plug, self.batch = design, plug, batch
 
     def step(self) -> bool:
         """Handle one batch. Returns False when the source had nothing new."""
@@ -77,7 +80,8 @@ class Pipeline:
         rows = self.pg.execute(
             "SELECT data FROM pg_logical_slot_peek_binary_changes(%s, NULL, %s, "
             "'proto_version', '1', 'publication_names', %s)",
-            (SLOT, BATCH, PUBLICATION),
+            (SLOT, self.batch, PUBLICATION),
+            binary=True,
         ).fetchall()
         decoder = Decoder()
         return [t for (data,) in rows if (t := decoder.feed(data))]
@@ -99,40 +103,45 @@ class Pipeline:
 
     def _apply(self, changes: list[Change]) -> None:
         """Record every change, bring the orders table up to date and move the running total."""
-        types = {name: type_id for c in changes for name, type_id in c.types.items()}
+        types, seen = {}, None
+        for c in changes:
+            if c.types is not seen:  # changes share one dict until the table changes
+                seen = c.types
+                types |= seen
         columns = add_columns(self.wh, types)
-        events, latest, delta, truncated = [], {}, 0, False
+        ops, ids, versions = events = [], [], []
+        latest, delta, truncated = {}, 0, False
         for c in changes:
             if c.op == "T":  # nothing before it counts any more, except as an event
                 latest, delta, truncated = {}, 0, True
                 continue
             row = c.new or c.old
-            events.append((c.op, int(row["id"]), int(row["version"])))
+            ops.append(c.op)
+            ids.append(int(row["id"]))
+            versions.append(int(row["version"]))
             if c.old:  # first, because an update can move a row to another id
                 latest[int(c.old["id"])] = None
                 delta -= int(c.old["amount"])
             if c.new:
                 latest[int(c.new["id"])] = c.new
                 delta += int(c.new["amount"])
-        self._insert("INSERT INTO events VALUES", events)
+        self._insert("events", ["op", "id", "version"], events)
         self.plug.at("during_write")
         if truncated:
             self.wh.execute("DELETE FROM orders")
             self.wh.execute("UPDATE totals SET revenue = 0")
         elif latest:
-            ids = ",".join(str(id_) for id_ in latest)
-            self.wh.execute(f"DELETE FROM orders WHERE id IN ({ids})")
+            self.wh.execute("DELETE FROM orders WHERE id IN (SELECT unnest(?))", [list(latest)])
         rows = [row for row in latest.values() if row]
-        names = ", ".join(_quote(c) for c in columns)
-        self._insert(
-            f"INSERT INTO orders ({names}) VALUES", [tuple(r.get(c) for c in columns) for r in rows]
-        )
+        self._insert("orders", columns, [[row.get(c) for row in rows] for c in columns])
         self.wh.execute("UPDATE totals SET revenue = revenue + ?", [delta])
 
-    def _insert(self, statement: str, rows: list[tuple]) -> None:
-        if rows:
-            marks = ",".join("(" + ",".join("?" * len(rows[0])) + ")" for _ in rows)
-            self.wh.execute(f"{statement} {marks}", [value for row in rows for value in row])
+    def _insert(self, table: str, columns: list[str], values: Sequence[list]) -> None:
+        """Takes one list of values per column, far faster than one parameter per value."""
+        if values[0]:
+            names = ", ".join(_quote(c) for c in columns)
+            lists = ", ".join("unnest(?)" for _ in columns)
+            self.wh.execute(f"INSERT INTO {table} ({names}) SELECT {lists}", values)
 
     def _poll(self) -> bool:
         watermark = self.wh.execute("SELECT watermark FROM progress").fetchone()[0]
@@ -191,13 +200,13 @@ def main() -> None:
     parser.add_argument("--dsn", required=True)
     parser.add_argument("--warehouse", required=True)
     parser.add_argument("--design", choices=DESIGNS, required=True)
+    parser.add_argument("--batch", type=int, default=BATCH, help="log messages per batch")
     parser.add_argument("--crash-step", choices=STEPS)
     parser.add_argument("--crash-batch", type=int, default=1)
     parser.add_argument("--drain", action="store_true", help="stop once the source has no changes")
     args = parser.parse_args()
-    pipeline = Pipeline(
-        args.dsn, args.warehouse, args.design, Plug(args.crash_step, args.crash_batch)
-    )
+    plug = Plug(args.crash_step, args.crash_batch)
+    pipeline = Pipeline(args.dsn, args.warehouse, args.design, plug, args.batch)
     while True:
         try:
             busy = pipeline.step()

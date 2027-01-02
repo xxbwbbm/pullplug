@@ -10,7 +10,7 @@ moments, and counts what was lost, repeated or left wrong. It compares four comm
 
 `docs/` holds an interactive demo where you choose the design and the moment to pull the plug.
 
-![Pullplug demo: the plug is pulled after the write, 780 changes are repeated and revenue is off by 14%](docs/demo.png)
+![Pullplug demo: the plug is pulled after the write, 2,762 changes are repeated and revenue is off by 43%](docs/demo.png)
 
 ## Results
 
@@ -20,20 +20,22 @@ pipeline is killed.
 
 | Crash | polling | ack_first | write_first | checkpoint |
 |---|---|---|---|---|
-| No crash | 596 lost | OK | OK | OK |
-| After reading | 1,222 lost | OK | OK | OK |
-| During the write | 1,269 lost | 780 lost | OK | OK |
-| After the write | 933 lost | OK | 780 repeated | OK |
-| After the confirm | not used | 780 lost | OK | OK |
-| At random times | 1,333 lost | 228 lost | 14 repeated | OK |
-| Postgres crashes | 1,436 lost | 32,900 repeated | 34,991 repeated | OK |
+| No crash | 615 lost | OK | OK | OK |
+| After reading | 1,224 lost | OK | OK | OK |
+| During the write | 1,234 lost | 2,327 lost | OK | OK |
+| After the write | 922 lost | OK | 2,762 repeated | OK |
+| After the confirm | not used | 2,340 lost | OK | OK |
+| At random times | 1,406 lost | 143 lost | 15 repeated | OK |
+| Postgres crashes | 1,493 lost | 148,181 repeated | 141,878 repeated | OK |
 
-- **checkpoint** came through 300 kills, 60 Postgres crashes and 60,728 changes with nothing
+- **checkpoint** came through 300 kills, 60 Postgres crashes and 60,414 changes with nothing
   lost or repeated.
 - **write_first** leaves the orders table correct while the revenue total is wrong. Comparing tables
   would not reveal it.
 - **polling** goes wrong with no crash at all: deleted orders stay, and changes between two polls are
   never seen. Those skipped changes count as lost.
+- **Speed makes the unsafe designs worse.** The pipeline now reads up to 20,000 log messages at once
+  instead of 40, so one badly timed kill hits more changes: 39 on average instead of 13.
 
 Earlier versions of this table showed too many lost changes for `polling`: an order that was added and
 then updated between two polls counted as lost although its latest version had arrived. The counting is
@@ -77,9 +79,39 @@ dropped in the source stay in the warehouse and are empty for new rows.
 DuckDB ignores letter case in column names. If the source has both `amount` and `Amount`, the pipeline
 stops and names the two columns.
 
+## How fast it is
+
+`pullplug speed` lets about 100,000 changes pile up in Postgres, in transactions of a few small rows,
+and times how long each design needs to work them off. The batch size is the number of log messages
+read at once. A transaction sends two more messages than it has changes, so the default of 20,000 is
+about 14,000 changes.
+
+Changes per second, median and range of 5 runs, from `docs/speed.json`:
+
+| Batch | ack_first | write_first | checkpoint | Extra time for checkpoint |
+|---|---|---|---|---|
+| 40 | 3,174 (3,080 to 3,280) | 3,102 (2,927 to 3,229) | 2,954 (2,542 to 3,002) | +9% (+5% to +20%) |
+| 400 | 23,949 (21,345 to 26,218) | 23,509 (21,496 to 25,407) | 22,475 (20,571 to 25,610) | +4% (-1% to +6%) |
+| 4,000 | 80,141 (74,117 to 101,662) | 85,134 (79,391 to 101,727) | 86,153 (75,374 to 99,080) | +1% (-4% to +5%) |
+| 20,000 (default) | 110,213 (100,064 to 124,166) | 112,343 (89,201 to 124,894) | 115,063 (89,135 to 121,115) | +0% (-6% to +7%) |
+| 40,000 | 114,048 (93,103 to 121,056) | 105,197 (78,184 to 114,775) | 110,791 (89,226 to 121,429) | -9% (-15% to -3%) |
+
+- **The batch size decides the speed.** Each batch costs a fixed amount of work, such as a commit, no
+  matter how little is in it.
+- **The safe design costs almost nothing.** `checkpoint` reads and writes its position once per batch.
+  The last column compares it with `write_first` in the same round. With 40 messages per batch it takes
+  about 9% longer. With the default no difference could be measured.
+- **Memory follows the batch, not the backlog.** With 1 million changes waiting in small transactions
+  the pipeline used at most 138 MB. With the same number in one transaction it used 1,139 MB, because
+  Postgres never splits a transaction.
+
+Every run is compared with the source afterwards, and one that lost or repeated a change stops the
+measurement. The computer had 2 cores, with Postgres on the same machine. Wide rows and a remote
+Postgres were not tested. This is the speed of catching up, not the delay of a single change.
+
 ## Run it
 
-Needs Python 3.10+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
+Needs Python 3.11+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
 
 ```bash
 pip install -e ".[dev]"
@@ -87,12 +119,13 @@ pullplug run --design write_first --scenario after_write   # exit code 1: damage
 pullplug run --design checkpoint --scenario random_time    # exit code 0
 pullplug first-copy                                        # the first copy, about 4 minutes
 pullplug measure                                           # everything, about 8 minutes
+pullplug speed                                             # changes per second, about 11 minutes
 pytest
 python -m http.server -d docs                              # demo at http://localhost:8000
 ```
 
-Without Postgres, for example on Windows, use Docker. The `source_crash` scenario, `pytest` and
-`measure` still need a local install.
+Without Postgres, for example on Windows, use Docker. The `source_crash` scenario, `pytest`,
+`measure` and `speed` still need a local install.
 
 ```bash
 docker compose up -d
@@ -113,6 +146,7 @@ you care about.
 3. `pgoutput.py` decodes the binary change format built into Postgres, so no extension is needed.
 4. `first_copy.py` copies existing rows using the snapshot Postgres exports with a new replication slot.
 5. `experiment.py` restarts the pipeline after each kill, lets it catch up, and compares both sides.
+6. `speed.py` gives every design the same backlog, by copying the replication slot before each run.
 
 ## Limits
 
@@ -123,6 +157,9 @@ you care about.
 - A new column with a `DEFAULT` stays empty for old rows, because Postgres does not log them.
 - `checkpoint` relies on a warehouse that can save data and position in one transaction.
 - Timing varies between runs, so the counts for `polling`, random kills and Postgres crashes change.
+- One large transaction is held in memory as a whole. Smaller batches do not help.
+- For every batch, Postgres reads the log again from its last restart point, which it sets every 15
+  seconds or so. Small batches therefore get slower still after a sudden burst of changes.
 - No damage in 300 kills and 60 Postgres crashes is evidence, not proof.
 
 ## Coming soon

@@ -11,6 +11,7 @@ from .experiment import SCENARIOS, applies, run, run_first_copy
 from .first_copy import COPY_STEPS, METHODS
 from .pipeline import DESIGNS
 from .source import Cluster
+from .speed import measure_speed
 
 SUMMED = ["kills", "postgres_crashes", "changes", "lost", "repeated", "orders", "wrong_orders",
           "revenue"]  # fmt: skip
@@ -29,12 +30,17 @@ def main(argv: list[str] | None = None) -> int:
     every.add_argument("--runs", type=int, default=3)
     copy = sub.add_parser("first-copy", help="compare three ways to copy existing rows first")
     copy.add_argument("--runs", type=int, default=5)
+    speed = sub.add_parser("speed", help="measure changes per second and rebuild docs/speed.json")
+    speed.add_argument("--changes", type=int, default=100_000)
+    speed.add_argument("--runs", type=int, default=5)
     args = parser.parse_args(argv)
 
     if args.command == "measure":
         return measure(args.crashes, args.runs)
     if args.command == "first-copy":
         return measure_first_copy(args.runs)
+    if args.command == "speed":
+        return measure_speed(args.changes, args.runs)
 
     if not applies(args.design, args.scenario):
         parser.error("polling sends no acknowledgement, so it cannot crash after one")

@@ -1,0 +1,423 @@
+{
+ "default_batch": 20000,
+ "runs": 5,
+ "cells": {
+  "ack_first|40": [
+   {
+    "changes": 100635,
+    "seconds": 30.68126737899911,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 32.37752125099905,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 32.67140499400011,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 31.442956413999127,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 31.709367665998798,
+    "peak_mb": 111
+   }
+  ],
+  "write_first|40": [
+   {
+    "changes": 100635,
+    "seconds": 31.169807956999648,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 32.44250186200043,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 34.37871010100025,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 33.02414387999852,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 31.258529934999387,
+    "peak_mb": 111
+   }
+  ],
+  "checkpoint|40": [
+   {
+    "changes": 100635,
+    "seconds": 33.5178448129991,
+    "peak_mb": 110
+   },
+   {
+    "changes": 100635,
+    "seconds": 34.062171122999644,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 38.367565033000574,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 39.581469347000166,
+    "peak_mb": 110
+   },
+   {
+    "changes": 100635,
+    "seconds": 34.05209346399897,
+    "peak_mb": 111
+   }
+  ],
+  "ack_first|400": [
+   {
+    "changes": 100635,
+    "seconds": 3.8383698649995495,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 3.9993852719999268,
+    "peak_mb": 98
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.714792934999423,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.300452073000997,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.202116974000091,
+    "peak_mb": 99
+   }
+  ],
+  "write_first|400": [
+   {
+    "changes": 100635,
+    "seconds": 3.9608411850003904,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.280703947000802,
+    "peak_mb": 98
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.681633455998963,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.2574552389996825,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.3644740440013265,
+    "peak_mb": 99
+   }
+  ],
+  "checkpoint|400": [
+   {
+    "changes": 100635,
+    "seconds": 3.929446877000373,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.532606873999612,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.892098616999647,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.44704638300027,
+    "peak_mb": 98
+   },
+   {
+    "changes": 100635,
+    "seconds": 4.477563048998491,
+    "peak_mb": 99
+   }
+  ],
+  "ack_first|4000": [
+   {
+    "changes": 100635,
+    "seconds": 0.9899003070004255,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.123621781998736,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.3577930050014402,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.2557244480012741,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.3100052310001047,
+    "peak_mb": 99
+   }
+  ],
+  "write_first|4000": [
+   {
+    "changes": 100635,
+    "seconds": 0.9892606499997783,
+    "peak_mb": 98
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.182078759000433,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.2675800309989427,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.1583368529991276,
+    "peak_mb": 100
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.1989976640015811,
+    "peak_mb": 99
+   }
+  ],
+  "checkpoint|4000": [
+   {
+    "changes": 100635,
+    "seconds": 1.015690516000177,
+    "peak_mb": 98
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.1304753360000177,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.3351342740006658,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.1680954479998036,
+    "peak_mb": 99
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.1716504089999944,
+    "peak_mb": 99
+   }
+  ],
+  "ack_first|20000": [
+   {
+    "changes": 100635,
+    "seconds": 0.8104872870007966,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.9200851250006963,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.0057014100002561,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8475637749997986,
+    "peak_mb": 110
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.9130934500008152,
+    "peak_mb": 112
+   }
+  ],
+  "write_first|20000": [
+   {
+    "changes": 100635,
+    "seconds": 0.8057601269993029,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8480823000008968,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.128183122998962,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8957829979990493,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.9326692320009897,
+    "peak_mb": 111
+   }
+  ],
+  "checkpoint|20000": [
+   {
+    "changes": 100635,
+    "seconds": 0.8309042529999715,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8384887310003251,
+    "peak_mb": 112
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.129012473998955,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.9575338399990869,
+    "peak_mb": 111
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.874606148001476,
+    "peak_mb": 111
+   }
+  ],
+  "ack_first|40000": [
+   {
+    "changes": 100635,
+    "seconds": 0.8313099719998718,
+    "peak_mb": 127
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.86274544600019,
+    "peak_mb": 127
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.0809010210014094,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.0278535070010548,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8823895120003726,
+    "peak_mb": 128
+   }
+  ],
+  "write_first|40000": [
+   {
+    "changes": 100635,
+    "seconds": 0.9566300030001003,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8767987029987125,
+    "peak_mb": 127
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.287148833998799,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.233896255000218,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.9095898190007574,
+    "peak_mb": 129
+   }
+  ],
+  "checkpoint|40000": [
+   {
+    "changes": 100635,
+    "seconds": 0.908331572998577,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8538132270005008,
+    "peak_mb": 129
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.127869367999665,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 1.050049407998813,
+    "peak_mb": 128
+   },
+   {
+    "changes": 100635,
+    "seconds": 0.8287564169986581,
+    "peak_mb": 129
+   }
+  ]
+ },
+ "memory": {
+  "small transactions": {
+   "changes": 1008891,
+   "seconds": 10.184027871999206,
+   "peak_mb": 138
+  },
+  "one transaction": {
+   "changes": 1008588,
+   "seconds": 11.313609871000153,
+   "peak_mb": 1139
+  }
+ }
+}

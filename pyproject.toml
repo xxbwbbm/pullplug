@@ -2,8 +2,8 @@
 name = "pullplug"
 version = "0.1.0"
 description = "Kills a Postgres-to-warehouse pipeline on purpose and counts what was lost or repeated"
-requires-python = ">=3.10"
-dependencies = ["duckdb>=1.1", "psycopg[binary]>=3.1"]
+requires-python = ">=3.11"
+dependencies = ["duckdb>=2.0", "psycopg[binary]>=3.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

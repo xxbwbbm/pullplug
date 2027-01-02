@@ -5,102 +5,102 @@
   "polling|no_crash": {
    "kills": 0,
    "postgres_crashes": 0,
-   "changes": 5634,
-   "lost": 596,
+   "changes": 5710,
+   "lost": 615,
    "repeated": 0,
-   "orders": 2662,
-   "wrong_orders": 407,
-   "revenue": 673813,
+   "orders": 2696,
+   "wrong_orders": 432,
+   "revenue": 677750,
    "revenue_errors": [
-    25820,
-    26261,
-    21527
+    25021,
+    23697,
+    22041
    ]
   },
   "polling|after_read": {
    "kills": 60,
    "postgres_crashes": 0,
    "changes": 6832,
-   "lost": 1222,
+   "lost": 1224,
    "repeated": 0,
    "orders": 3224,
-   "wrong_orders": 401,
-   "revenue": 814296,
+   "wrong_orders": 406,
+   "revenue": 813861,
    "revenue_errors": [
-    36575,
-    31049,
-    31385
+    36862,
+    29756,
+    31527
    ]
   },
   "polling|during_write": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 7057,
-   "lost": 1269,
+   "changes": 6868,
+   "lost": 1234,
    "repeated": 0,
-   "orders": 3329,
-   "wrong_orders": 416,
-   "revenue": 843133,
+   "orders": 3243,
+   "wrong_orders": 404,
+   "revenue": 818170,
    "revenue_errors": [
-    39096,
-    30908,
-    32198
+    36850,
+    29603,
+    31305
    ]
   },
   "polling|after_write": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 7243,
-   "lost": 933,
+   "changes": 6942,
+   "lost": 922,
    "repeated": 0,
-   "orders": 3418,
-   "wrong_orders": 465,
-   "revenue": 866419,
+   "orders": 3279,
+   "wrong_orders": 445,
+   "revenue": 827940,
    "revenue_errors": [
-    41683,
-    37372,
-    33856
+    39071,
+    35075,
+    32358
    ]
   },
   "polling|random_time": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 13953,
-   "lost": 1333,
+   "changes": 13764,
+   "lost": 1406,
    "repeated": 0,
-   "orders": 6553,
-   "wrong_orders": 982,
-   "revenue": 1659106,
+   "orders": 6467,
+   "wrong_orders": 1017,
+   "revenue": 1640260,
    "revenue_errors": [
-    61263,
-    67446,
-    77991
+    59622,
+    63775,
+    62200
    ]
   },
   "polling|source_crash": {
    "kills": 0,
    "postgres_crashes": 60,
-   "changes": 15235,
-   "lost": 1436,
+   "changes": 15040,
+   "lost": 1493,
    "repeated": 0,
-   "orders": 7141,
-   "wrong_orders": 1109,
-   "revenue": 1813946,
+   "orders": 7061,
+   "wrong_orders": 1133,
+   "revenue": 1797364,
    "revenue_errors": [
-    66156,
-    70598,
-    82521
+    64103,
+    67005,
+    72310
    ]
   },
   "ack_first|no_crash": {
    "kills": 0,
    "postgres_crashes": 0,
-   "changes": 5703,
+   "changes": 5631,
    "lost": 0,
    "repeated": 0,
-   "orders": 2703,
+   "orders": 2665,
    "wrong_orders": 0,
-   "revenue": 685356,
+   "revenue": 674872,
    "revenue_errors": [
     0,
     0,
@@ -110,12 +110,12 @@
   "ack_first|after_read": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6648,
+   "changes": 6944,
    "lost": 0,
    "repeated": 0,
-   "orders": 3133,
+   "orders": 3277,
    "wrong_orders": 0,
-   "revenue": 792168,
+   "revenue": 826716,
    "revenue_errors": [
     0,
     0,
@@ -125,16 +125,16 @@
   "ack_first|during_write": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6683,
-   "lost": 780,
+   "changes": 6906,
+   "lost": 2327,
    "repeated": 0,
-   "orders": 3153,
-   "wrong_orders": 106,
-   "revenue": 801383,
+   "orders": 3260,
+   "wrong_orders": 1003,
+   "revenue": 822248,
    "revenue_errors": [
-    -33222,
-    -34712,
-    -29211
+    -105100,
+    -95306,
+    -93783
    ]
   },
   "ack_first|after_write": {
@@ -145,7 +145,7 @@
    "repeated": 0,
    "orders": 3296,
    "wrong_orders": 0,
-   "revenue": 832911,
+   "revenue": 832321,
    "revenue_errors": [
     0,
     0,
@@ -155,57 +155,57 @@
   "ack_first|after_ack": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6719,
-   "lost": 780,
+   "changes": 6908,
+   "lost": 2340,
    "repeated": 0,
-   "orders": 3172,
-   "wrong_orders": 103,
-   "revenue": 804095,
+   "orders": 3258,
+   "wrong_orders": 979,
+   "revenue": 823259,
    "revenue_errors": [
-    -33222,
-    -34712,
-    -29211
+    -101241,
+    -98882,
+    -89827
    ]
   },
   "ack_first|random_time": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 13279,
-   "lost": 228,
+   "changes": 13094,
+   "lost": 143,
    "repeated": 0,
-   "orders": 6237,
-   "wrong_orders": 136,
-   "revenue": 1580496,
+   "orders": 6147,
+   "wrong_orders": 78,
+   "revenue": 1557320,
    "revenue_errors": [
-    -10331,
-    -7974,
-    -9067
+    -4558,
+    -5079,
+    -8189
    ]
   },
   "ack_first|source_crash": {
    "kills": 0,
    "postgres_crashes": 60,
-   "changes": 14560,
+   "changes": 14366,
    "lost": 0,
-   "repeated": 32900,
-   "orders": 6826,
+   "repeated": 148181,
+   "orders": 6745,
    "wrong_orders": 0,
-   "revenue": 1729179,
+   "revenue": 1708526,
    "revenue_errors": [
-    1170652,
-    1302229,
-    1624475
+    5322818,
+    6101914,
+    6318377
    ]
   },
   "write_first|no_crash": {
    "kills": 0,
    "postgres_crashes": 0,
-   "changes": 5816,
+   "changes": 5705,
    "lost": 0,
    "repeated": 0,
-   "orders": 2755,
+   "orders": 2701,
    "wrong_orders": 0,
-   "revenue": 695291,
+   "revenue": 681188,
    "revenue_errors": [
     0,
     0,
@@ -215,12 +215,12 @@
   "write_first|after_read": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6761,
+   "changes": 6906,
    "lost": 0,
    "repeated": 0,
-   "orders": 3185,
+   "orders": 3260,
    "wrong_orders": 0,
-   "revenue": 802369,
+   "revenue": 822248,
    "revenue_errors": [
     0,
     0,
@@ -230,12 +230,12 @@
   "write_first|during_write": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6719,
+   "changes": 6646,
    "lost": 0,
    "repeated": 0,
-   "orders": 3172,
+   "orders": 3135,
    "wrong_orders": 0,
-   "revenue": 802718,
+   "revenue": 792352,
    "revenue_errors": [
     0,
     0,
@@ -245,27 +245,27 @@
   "write_first|after_write": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6868,
+   "changes": 6718,
    "lost": 0,
-   "repeated": 780,
-   "orders": 3243,
+   "repeated": 2762,
+   "orders": 3173,
    "wrong_orders": 0,
-   "revenue": 817952,
+   "revenue": 802247,
    "revenue_errors": [
-    34229,
-    41206,
-    36456
+    116321,
+    129634,
+    101565
    ]
   },
   "write_first|after_ack": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6945,
+   "changes": 6796,
    "lost": 0,
    "repeated": 0,
-   "orders": 3276,
+   "orders": 3205,
    "wrong_orders": 0,
-   "revenue": 829206,
+   "revenue": 808500,
    "revenue_errors": [
     0,
     0,
@@ -275,42 +275,42 @@
   "write_first|random_time": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 13392,
+   "changes": 13204,
    "lost": 0,
-   "repeated": 14,
-   "orders": 6289,
+   "repeated": 15,
+   "orders": 6202,
    "wrong_orders": 0,
-   "revenue": 1593484,
+   "revenue": 1571373,
    "revenue_errors": [
-    287,
-    730,
-    0
+    0,
+    950,
+    1137
    ]
   },
   "write_first|source_crash": {
    "kills": 0,
    "postgres_crashes": 60,
-   "changes": 14629,
+   "changes": 14025,
    "lost": 0,
-   "repeated": 34991,
-   "orders": 6867,
+   "repeated": 141878,
+   "orders": 6591,
    "wrong_orders": 0,
-   "revenue": 1740368,
+   "revenue": 1673566,
    "revenue_errors": [
-    1206241,
-    1429257,
-    1688706
+    4810428,
+    6023449,
+    6164906
    ]
   },
   "checkpoint|no_crash": {
    "kills": 0,
    "postgres_crashes": 0,
-   "changes": 5891,
+   "changes": 5479,
    "lost": 0,
    "repeated": 0,
-   "orders": 2790,
+   "orders": 2597,
    "wrong_orders": 0,
-   "revenue": 705304,
+   "revenue": 659387,
    "revenue_errors": [
     0,
     0,
@@ -318,36 +318,6 @@
    ]
   },
   "checkpoint|after_read": {
-   "kills": 60,
-   "postgres_crashes": 0,
-   "changes": 6498,
-   "lost": 0,
-   "repeated": 0,
-   "orders": 3063,
-   "wrong_orders": 0,
-   "revenue": 773172,
-   "revenue_errors": [
-    0,
-    0,
-    0
-   ]
-  },
-  "checkpoint|during_write": {
-   "kills": 60,
-   "postgres_crashes": 0,
-   "changes": 6610,
-   "lost": 0,
-   "repeated": 0,
-   "orders": 3116,
-   "wrong_orders": 0,
-   "revenue": 786496,
-   "revenue_errors": [
-    0,
-    0,
-    0
-   ]
-  },
-  "checkpoint|after_write": {
    "kills": 60,
    "postgres_crashes": 0,
    "changes": 6685,
@@ -362,15 +332,45 @@
     0
    ]
   },
+  "checkpoint|during_write": {
+   "kills": 60,
+   "postgres_crashes": 0,
+   "changes": 6797,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3204,
+   "wrong_orders": 0,
+   "revenue": 804119,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "checkpoint|after_write": {
+   "kills": 60,
+   "postgres_crashes": 0,
+   "changes": 6905,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 3261,
+   "wrong_orders": 0,
+   "revenue": 824117,
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ]
+  },
   "checkpoint|after_ack": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 6906,
+   "changes": 6907,
    "lost": 0,
    "repeated": 0,
-   "orders": 3260,
+   "orders": 3259,
    "wrong_orders": 0,
-   "revenue": 825362,
+   "revenue": 825531,
    "revenue_errors": [
     0,
     0,
@@ -380,12 +380,12 @@
   "checkpoint|random_time": {
    "kills": 60,
    "postgres_crashes": 0,
-   "changes": 13430,
+   "changes": 13354,
    "lost": 0,
    "repeated": 0,
-   "orders": 6306,
+   "orders": 6272,
    "wrong_orders": 0,
-   "revenue": 1596815,
+   "revenue": 1588389,
    "revenue_errors": [
     0,
     0,
@@ -395,12 +395,12 @@
   "checkpoint|source_crash": {
    "kills": 0,
    "postgres_crashes": 60,
-   "changes": 14708,
+   "changes": 14287,
    "lost": 0,
    "repeated": 0,
-   "orders": 6898,
+   "orders": 6714,
    "wrong_orders": 0,
-   "revenue": 1748889,
+   "revenue": 1704391,
    "revenue_errors": [
     0,
     0,

@@ -94,6 +94,18 @@ td.bad{background:var(--bad);color:#fff}
   <div class="runs" id="runs"></div>
 </section>
 
+<style>
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;margin-top:24px;max-width:860px}
+.bars div{display:flex;align-items:center;gap:10px}
+.bars i{height:22px;background:var(--ink);border-radius:0 4px 4px 0}
+.bars b{font-weight:600;white-space:nowrap}
+</style>
+<section class="band" style="border-top:1px solid var(--line)">
+  <h2>Safe does not have to mean slow</h2>
+  <p class="dim" style="margin-top:8px" id="fast"></p>
+  <div class="bars" id="bars"></div>
+</section>
+
 <style>.cols{display:grid;gap:36px clamp(32px,5vw,64px)}.cols>div{display:grid;gap:12px;align-content:start}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}</style>
 <section class="band" style="border-top:1px solid var(--line)">
   <div class="cols">
@@ -169,9 +181,18 @@ td.bad{background:var(--bad);color:#fff}
     R = r; render();
     $('heads').innerHTML = '<th scope="col">Crash</th>' + Object.values(designs).map(d => `<th scope="col">${d[0]}</th>`).join('');
     $('rows').innerHTML = Object.entries(cases).map(([c, name]) => `<tr><th scope="row">${name}</th>` + Object.keys(designs).map(d => {
-      const x = cell(d, c); if (!x) return '<td class="dim">Not used</td>';
-      return x.lost || x.repeated ? `<td class="bad">${x.lost ? `<b>${n(x.lost)}</b>lost` : `<b>${n(x.repeated)}</b>repeated`}</td>` : '<td>OK</td>'; }).join('') + '</tr>').join('');
+      const x = cell(d, c); return x ? damage(x) : '<td class="dim">Not used</td>'; }).join('') + '</tr>').join('');
   }).catch(() => { $('out').innerHTML = '<p>The results file did not load. Serve this folder over HTTP, for example with <code>python -m http.server</code>, and reload.</p>'; });
+  // The README has the same table. A cell names the damage, or says OK.
+  const damage = x => x.lost || x.repeated
+    ? `<td class="bad">${[[x.lost, 'lost'], [x.repeated, 'repeated']].filter(([v]) => v).map(([v, t]) => `<b>${n(v)}</b>${t}`).join('')}</td>` : '<td>OK</td>';
+  fetch('speed.json').then(r => r.json()).then(v => {
+    const mid = a => a.map(x => x.changes / x.seconds).sort((x, y) => x - y)[a.length >> 1];
+    const sizes = Object.keys(v.cells).filter(c => c.startsWith('checkpoint|')).map(c => +c.split('|')[1]).sort((x, y) => x - y);
+    const speed = b => mid(v.cells['checkpoint|' + b]), top = Math.max(...sizes.map(speed));
+    $('fast').textContent = `How many changes per second the surviving design works off when ${n(v.cells['checkpoint|' + sizes[0]][0].changes)} are waiting, by how many log messages it reads at once. Every run was checked afterwards: nothing lost, nothing repeated. Measured on a small machine with 2 cores.`;
+    $('bars').innerHTML = sizes.map(b => `<span>${n(b)}${b === v.default_batch ? ' (default)' : ''}</span><div title="${n(speed(b))} changes per second"><i style="width:${speed(b) / top * 78}%"></i><b>${n(speed(b))}</b></div>`).join('');
+  }).catch(() => { $('bars').textContent = 'The results file did not load.'; });
   const copies = {
     copy_then_slot: ['Copy, then follow the log', 'Changes made during the copy are missed.'],
     slot_then_copy: ['Follow the log, then copy', 'Changes made during the copy can count twice. It is right more often than not, so a single test can pass.'],
