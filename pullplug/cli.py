@@ -7,6 +7,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from . import kafka_experiment
 from .experiment import SCENARIOS, applies, run, run_first_copy
 from .first_copy import COPY_STEPS, METHODS
 from .pipeline import DESIGNS
@@ -33,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     speed = sub.add_parser("speed", help="measure changes per second and rebuild docs/speed.json")
     speed.add_argument("--changes", type=int, default=100_000)
     speed.add_argument("--runs", type=int, default=5)
+    kafka = sub.add_parser("kafka", help="the crash test with Kafka between the two databases")
+    kafka_experiment.add_arguments(kafka)
     args = parser.parse_args(argv)
 
     if args.command == "measure":
@@ -41,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
         return measure_first_copy(args.runs)
     if args.command == "speed":
         return measure_speed(args.changes, args.runs)
+    if args.command == "kafka":
+        return kafka_experiment.main(args)
 
     if not applies(args.design, args.scenario):
         parser.error("polling sends no acknowledgement, so it cannot crash after one")

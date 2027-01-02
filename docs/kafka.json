@@ -1,0 +1,615 @@
+{
+ "crashes_per_run": 20,
+ "broker_crashes_per_run": 10,
+ "runs": 3,
+ "cells": {
+  "commit_first|no_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 0,
+   "changes": 4509,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2137,
+   "wrong_orders": 0,
+   "revenue": 540091,
+   "sent_again": 0
+  },
+  "write_first|no_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 0,
+   "changes": 4509,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2137,
+   "wrong_orders": 0,
+   "revenue": 540091,
+   "sent_again": 0
+  },
+  "stored_offset|no_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 0,
+   "changes": 4509,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2137,
+   "wrong_orders": 0,
+   "revenue": 540091,
+   "sent_again": 0
+  },
+  "stored_lsn|no_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 0,
+   "changes": 4509,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 2137,
+   "wrong_orders": 0,
+   "revenue": 540091,
+   "sent_again": 0
+  },
+  "commit_first|loader_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 40466,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18870,
+   "wrong_orders": 0,
+   "revenue": 4815431,
+   "sent_again": 0
+  },
+  "write_first|loader_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 40466,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18870,
+   "wrong_orders": 0,
+   "revenue": 4815431,
+   "sent_again": 0
+  },
+  "stored_offset|loader_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 40466,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18870,
+   "wrong_orders": 0,
+   "revenue": 4815431,
+   "sent_again": 0
+  },
+  "stored_lsn|loader_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 40466,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18870,
+   "wrong_orders": 0,
+   "revenue": 4815431,
+   "sent_again": 0
+  },
+  "commit_first|loader_during_write": {
+   "revenue_errors": [
+    -33222,
+    -34712,
+    -29211
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 39829,
+   "lost": 780,
+   "repeated": 0,
+   "orders": 18572,
+   "wrong_orders": 42,
+   "revenue": 4738382,
+   "sent_again": 0
+  },
+  "write_first|loader_during_write": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 39829,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18572,
+   "wrong_orders": 0,
+   "revenue": 4738382,
+   "sent_again": 0
+  },
+  "stored_offset|loader_during_write": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 39829,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18572,
+   "wrong_orders": 0,
+   "revenue": 4738382,
+   "sent_again": 0
+  },
+  "stored_lsn|loader_during_write": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 39829,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18572,
+   "wrong_orders": 0,
+   "revenue": 4738382,
+   "sent_again": 0
+  },
+  "commit_first|loader_after_write": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 38845,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18126,
+   "wrong_orders": 0,
+   "revenue": 4621169,
+   "sent_again": 0
+  },
+  "write_first|loader_after_write": {
+   "revenue_errors": [
+    34229,
+    41206,
+    36456
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 38845,
+   "lost": 0,
+   "repeated": 780,
+   "orders": 18126,
+   "wrong_orders": 0,
+   "revenue": 4621169,
+   "sent_again": 0
+  },
+  "stored_offset|loader_after_write": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 38845,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18126,
+   "wrong_orders": 0,
+   "revenue": 4621169,
+   "sent_again": 0
+  },
+  "stored_lsn|loader_after_write": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 38845,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 18126,
+   "wrong_orders": 0,
+   "revenue": 4621169,
+   "sent_again": 0
+  },
+  "commit_first|loader_after_commit": {
+   "revenue_errors": [
+    -33222,
+    -34712,
+    -29211
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 33030,
+   "lost": 780,
+   "repeated": 0,
+   "orders": 15471,
+   "wrong_orders": 42,
+   "revenue": 3934473,
+   "sent_again": 0
+  },
+  "write_first|loader_after_commit": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 33030,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 15471,
+   "wrong_orders": 0,
+   "revenue": 3934473,
+   "sent_again": 0
+  },
+  "commit_first|bridge_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 10496,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 4950,
+   "wrong_orders": 0,
+   "revenue": 1256278,
+   "sent_again": 0
+  },
+  "write_first|bridge_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 10496,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 4950,
+   "wrong_orders": 0,
+   "revenue": 1256278,
+   "sent_again": 0
+  },
+  "stored_offset|bridge_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 10496,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 4950,
+   "wrong_orders": 0,
+   "revenue": 1256278,
+   "sent_again": 0
+  },
+  "stored_lsn|bridge_after_read": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 10496,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 4950,
+   "wrong_orders": 0,
+   "revenue": 1256278,
+   "sent_again": 0
+  },
+  "commit_first|bridge_after_send": {
+   "revenue_errors": [
+    34229,
+    41206,
+    36456
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13205,
+   "lost": 0,
+   "repeated": 780,
+   "orders": 6201,
+   "wrong_orders": 0,
+   "revenue": 1566833,
+   "sent_again": 780
+  },
+  "write_first|bridge_after_send": {
+   "revenue_errors": [
+    34229,
+    41206,
+    36456
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13205,
+   "lost": 0,
+   "repeated": 780,
+   "orders": 6201,
+   "wrong_orders": 0,
+   "revenue": 1566833,
+   "sent_again": 780
+  },
+  "stored_offset|bridge_after_send": {
+   "revenue_errors": [
+    34229,
+    41206,
+    36456
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13205,
+   "lost": 0,
+   "repeated": 780,
+   "orders": 6201,
+   "wrong_orders": 0,
+   "revenue": 1566833,
+   "sent_again": 780
+  },
+  "stored_lsn|bridge_after_send": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13205,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 6201,
+   "wrong_orders": 0,
+   "revenue": 1566833,
+   "sent_again": 780
+  },
+  "commit_first|bridge_after_ack": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13387,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 6294,
+   "wrong_orders": 0,
+   "revenue": 1598240,
+   "sent_again": 0
+  },
+  "write_first|bridge_after_ack": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13387,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 6294,
+   "wrong_orders": 0,
+   "revenue": 1598240,
+   "sent_again": 0
+  },
+  "stored_offset|bridge_after_ack": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13387,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 6294,
+   "wrong_orders": 0,
+   "revenue": 1598240,
+   "sent_again": 0
+  },
+  "stored_lsn|bridge_after_ack": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 13387,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 6294,
+   "wrong_orders": 0,
+   "revenue": 1598240,
+   "sent_again": 0
+  },
+  "commit_first|random_time": {
+   "revenue_errors": [
+    -3500,
+    701,
+    -8542
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 17259,
+   "lost": 143,
+   "repeated": 13,
+   "orders": 8087,
+   "wrong_orders": 58,
+   "revenue": 2058856,
+   "sent_again": 13
+  },
+  "write_first|random_time": {
+   "revenue_errors": [
+    0,
+    3129,
+    1095
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 17259,
+   "lost": 0,
+   "repeated": 39,
+   "orders": 8087,
+   "wrong_orders": 0,
+   "revenue": 2058856,
+   "sent_again": 13
+  },
+  "stored_offset|random_time": {
+   "revenue_errors": [
+    0,
+    2681,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 17259,
+   "lost": 0,
+   "repeated": 13,
+   "orders": 8087,
+   "wrong_orders": 0,
+   "revenue": 2058856,
+   "sent_again": 13
+  },
+  "stored_lsn|random_time": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 60,
+   "broker_crashes": 0,
+   "changes": 17259,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 8087,
+   "wrong_orders": 0,
+   "revenue": 2058856,
+   "sent_again": 13
+  },
+  "commit_first|broker_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 30,
+   "changes": 69562,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 32399,
+   "wrong_orders": 0,
+   "revenue": 8231263,
+   "sent_again": 0
+  },
+  "write_first|broker_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 30,
+   "changes": 69562,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 32399,
+   "wrong_orders": 0,
+   "revenue": 8231263,
+   "sent_again": 0
+  },
+  "stored_offset|broker_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 30,
+   "changes": 69562,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 32399,
+   "wrong_orders": 0,
+   "revenue": 8231263,
+   "sent_again": 0
+  },
+  "stored_lsn|broker_crash": {
+   "revenue_errors": [
+    0,
+    0,
+    0
+   ],
+   "kills": 0,
+   "broker_crashes": 30,
+   "changes": 69562,
+   "lost": 0,
+   "repeated": 0,
+   "orders": 32399,
+   "wrong_orders": 0,
+   "revenue": 8231263,
+   "sent_again": 0
+  }
+ }
+}

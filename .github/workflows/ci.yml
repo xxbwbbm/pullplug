@@ -2,12 +2,28 @@ name: CI
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest # comes with Postgres installed
+    runs-on: ubuntu-latest # comes with Postgres and Java installed
+    env:
+      # While KAFKA_HOME is set, the tests fail instead of skipping when there is no broker.
+      KAFKA_HOME: /home/runner/kafka
+      KAFKA_URL: https://archive.apache.org/dist/kafka/4.4.0/kafka_2.13-4.4.0.tgz
+      KAFKA_SHA512: F5CEBA8A265AB6BB2D68362B1F6859A95E15D60EF92BA83B43FDF065B557DC18E98D6383C15B9977320E25B3A2C8B6F11DECB17B0FA6C0F163423793A0EB95CB
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ~/kafka.tgz
+          key: ${{ env.KAFKA_SHA512 }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: curl -fsSL --retry 3 -o ~/kafka.tgz "$KAFKA_URL"
+      - run: |
+          echo "$KAFKA_SHA512  $HOME/kafka.tgz" | sha512sum --check
+          mkdir "$KAFKA_HOME"
+          tar xzf ~/kafka.tgz -C "$KAFKA_HOME" --strip-components=1
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: pytest -q

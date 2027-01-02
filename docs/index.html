@@ -80,6 +80,12 @@ td.bad{background:var(--bad);color:#fff}
   <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
 </section>
 
+<section class="band" style="border-top:1px solid var(--line)">
+  <h2>With Kafka in the middle, the obvious fix is not enough</h2>
+  <p class="dim" style="margin-top:8px">A bridge sends the changes from Postgres to Kafka, and a loader writes them to the warehouse. Saving the place in Kafka together with the data survives every kill of the loader. But a bridge that dies after sending sends the same changes again under new numbers. Only the place in the Postgres log tells them apart.</p>
+  <table><thead><tr id="kheads"></tr></thead><tbody id="krows"><tr><td>Loading the measurements</td></tr></tbody></table>
+</section>
+
 <style>
 .runs{display:grid;gap:28px;margin-top:24px}
 .runs>div{display:grid;gap:8px 32px}
@@ -186,6 +192,13 @@ td.bad{background:var(--bad);color:#fff}
   // The README has the same table. A cell names the damage, or says OK.
   const damage = x => x.lost || x.repeated
     ? `<td class="bad">${[[x.lost, 'lost'], [x.repeated, 'repeated']].filter(([v]) => v).map(([v, t]) => `<b>${n(v)}</b>${t}`).join('')}</td>` : '<td>OK</td>';
+  const kdesigns = {commit_first: 'Commit, then write', write_first: 'Write, then commit', stored_offset: 'Write with Kafka place', stored_lsn: 'Write with Postgres place'};
+  const kcases = {no_crash: 'No crash', loader_after_read: 'Loader, after reading', loader_during_write: 'Loader, during the write', loader_after_write: 'Loader, after the write', loader_after_commit: 'Loader, after the commit', bridge_after_read: 'Bridge, after reading', bridge_after_send: 'Bridge, after sending', bridge_after_ack: 'Bridge, after the confirm', random_time: 'At random times', broker_crash: 'Kafka crashes'};
+  fetch('kafka.json').then(r => r.json()).then(k => {
+    $('kheads').innerHTML = '<th scope="col">Crash</th>' + Object.values(kdesigns).map(d => `<th scope="col">${d}</th>`).join('');
+    $('krows').innerHTML = Object.entries(kcases).map(([c, name]) => `<tr><th scope="row">${name}</th>` + Object.keys(kdesigns).map(d => {
+      const x = k.cells[d + '|' + c]; return x ? damage(x) : '<td class="dim">Not used</td>'; }).join('') + '</tr>').join('');
+  }).catch(() => { $('krows').innerHTML = '<tr><td>The results file did not load.</td></tr>'; });
   fetch('speed.json').then(r => r.json()).then(v => {
     const mid = a => a.map(x => x.changes / x.seconds).sort((x, y) => x - y)[a.length >> 1];
     const sizes = Object.keys(v.cells).filter(c => c.startsWith('checkpoint|')).map(c => +c.split('|')[1]).sort((x, y) => x - y);

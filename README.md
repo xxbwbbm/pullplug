@@ -3,7 +3,7 @@
 ![status: demo](https://img.shields.io/badge/status-demo-ffd21f) ![next version: coming soon](https://img.shields.io/badge/next%20version-coming%20soon-555)
 
 Status: **demo**. The crash test, the measurements and the web demo work today.
-**Coming soon:** filling in old rows for a new column, and a version with Kafka.
+**Coming soon:** filling in old rows for a new column.
 
 Pullplug copies changes from Postgres into a DuckDB warehouse, kills the pipeline at the worst
 moments, and counts what was lost, repeated or left wrong. It compares four common designs.
@@ -109,6 +109,48 @@ Every run is compared with the source afterwards, and one that lost or repeated 
 measurement. The computer had 2 cores, with Postgres on the same machine. Wide rows and a remote
 Postgres were not tested. This is the speed of catching up, not the delay of a single change.
 
+## With Kafka in the middle
+
+Here a bridge reads the change log and sends each change to a Kafka topic. A loader reads the topic and
+writes to DuckDB. Now there are three programs to kill, and two places where progress is kept.
+
+| Design | How the loader remembers progress |
+|---|---|
+| `commit_first` | Commits its offset (its place in the topic) to Kafka, then writes |
+| `write_first` | Writes, then commits its offset to Kafka |
+| `stored_offset` | Saves the offset in the same transaction as the data |
+| `stored_lsn` | Also saves the place in the Postgres log, and skips changes at or before it |
+
+Each cell is 3 runs of 20 kills while orders keep changing, except the first and the last row. In the
+last row the broker is killed 10 times per run, and the bridge and the loaders keep running. All four
+loaders read the same topic at the same time, so they share every kill of the bridge.
+
+| Crash | commit_first | write_first | stored_offset | stored_lsn |
+|---|---|---|---|---|
+| No crash | OK | OK | OK | OK |
+| Loader, after reading | OK | OK | OK | OK |
+| Loader, during the write | 780 lost | OK | OK | OK |
+| Loader, after the write | OK | 780 repeated | OK | OK |
+| Loader, after the commit | 780 lost | OK | not used | not used |
+| Bridge, after reading | OK | OK | OK | OK |
+| Bridge, after sending | 780 repeated | 780 repeated | 780 repeated | OK |
+| Bridge, after the confirm | OK | OK | OK | OK |
+| At random times | 143 lost, 13 repeated | 39 repeated | 13 repeated | OK |
+| Broker crashes | OK | OK | OK | OK |
+
+- **stored_offset** looks safe as long as only the loader is killed. If the bridge dies after sending
+  and before it tells Postgres, it sends the same changes again. They get new offsets, so the loader
+  takes them for new changes. The orders table stays correct, but in that row revenue is 7.1% too high.
+- **stored_lsn** came through 420 kills and 30 broker crashes with nothing lost or repeated. In those
+  runs the bridge sent 793 changes twice, and the loader skipped all of them. That is evidence, not
+  proof.
+
+The lesson: to recognise a change that comes twice, use a place that belongs to the source. The place in
+the topic only says when the change arrived there.
+
+[More on the Kafka test](docs/kafka.md): a client setting that made even `stored_lsn` lose changes, what
+the idempotent producer does and does not do, and the limits of this test.
+
 ## Run it
 
 Needs Python 3.11+ and Postgres 14+ installed. Each run starts its own temporary Postgres server.
@@ -122,6 +164,16 @@ pullplug measure                                           # everything, about 8
 pullplug speed                                             # changes per second, about 11 minutes
 pytest
 python -m http.server -d docs                              # demo at http://localhost:8000
+```
+
+The Kafka part also needs Java 17+ and an unpacked [Kafka 4](https://kafka.apache.org/downloads). It
+starts its own broker, and was only tried on Linux. Without `KAFKA_HOME`, `pytest` skips these tests.
+
+```bash
+export KAFKA_HOME=/path/to/kafka_2.13-4.4.0
+pullplug kafka --design stored_offset --scenario bridge_after_send   # exit code 1: damage found
+pullplug kafka --design stored_lsn --scenario bridge_after_send      # exit code 0
+pullplug kafka --all                                                 # everything, about 20 minutes
 ```
 
 Without Postgres, for example on Windows, use Docker. The `source_crash` scenario, `pytest`,
@@ -147,6 +199,8 @@ you care about.
 4. `first_copy.py` copies existing rows using the snapshot Postgres exports with a new replication slot.
 5. `experiment.py` restarts the pipeline after each kill, lets it catch up, and compares both sides.
 6. `speed.py` gives every design the same backlog, by copying the replication slot before each run.
+7. `bridge.py` and `loader.py` are the two halves of the pipeline with Kafka. `kafka_broker.py` starts
+   and kills the broker, and `kafka_experiment.py` repeats the crash test with them.
 
 ## Limits
 
@@ -161,8 +215,8 @@ you care about.
 - For every batch, Postgres reads the log again from its last restart point, which it sets every 15
   seconds or so. Small batches therefore get slower still after a sudden burst of changes.
 - No damage in 300 kills and 60 Postgres crashes is evidence, not proof.
+- The Kafka version has limits of its own, listed in [docs/kafka.md](docs/kafka.md).
 
 ## Coming soon
 
 - Fill in old rows when a new column has a `DEFAULT`
-- Put Kafka between the two databases and repeat the same measurements

@@ -6,7 +6,8 @@ requires-python = ">=3.11"
 dependencies = ["duckdb>=2.0", "psycopg[binary]>=3.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+kafka = ["confluent-kafka>=2.6"]
+dev = ["pullplug[kafka]", "pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
 pullplug = "pullplug.cli:main"
