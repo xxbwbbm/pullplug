@@ -80,6 +80,20 @@ td.bad{background:var(--bad);color:#fff}
   <table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table>
 </section>
 
+<style>
+.runs{display:grid;gap:28px;margin-top:24px}
+.runs>div{display:grid;gap:8px 32px}
+.strip{display:flex;flex-wrap:wrap;gap:4px;align-content:start}
+.strip i{width:22px;height:22px;border:2px solid var(--dim);border-radius:4px}
+.strip i.bad{background:var(--bad);border-color:var(--bad)}
+@media(min-width:860px){.runs>div{grid-template-columns:minmax(0,1fr) 516px}}
+</style>
+<section class="band" style="border-top:1px solid var(--line)">
+  <h2>Starting with a full table is easy to get wrong</h2>
+  <p class="dim" style="margin-top:8px">A real table already has rows when the pipeline is switched on. Each square is one run that copied 100,000 orders while they kept changing, 15 of the 20 with a crash during the copy. A filled square means the revenue total ended up wrong.</p>
+  <div class="runs" id="runs"></div>
+</section>
+
 <style>.cols{display:grid;gap:36px clamp(32px,5vw,64px)}.cols>div{display:grid;gap:12px;align-content:start}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}</style>
 <section class="band" style="border-top:1px solid var(--line)">
   <div class="cols">
@@ -99,7 +113,7 @@ td.bad{background:var(--bad);color:#fff}
     </div>
     <div>
       <h2>What this does not cover</h2>
-      <p>One table, no renamed columns or changed types, and a warehouse that supports transactions. The first copy of existing rows and new columns are covered in the README. It is a test bench, not a tool to run in production.</p>
+      <p>One table, no renamed columns or changed types, and a warehouse that supports transactions. New columns are covered in the README. It is a test bench, not a tool to run in production.</p>
       <p>The numbers show no damage was seen in 300 kills and 60 Postgres crashes. They do not prove none is possible.</p>
     </div>
   </div>
@@ -158,6 +172,18 @@ td.bad{background:var(--bad);color:#fff}
       const x = cell(d, c); if (!x) return '<td class="dim">Not used</td>';
       return x.lost || x.repeated ? `<td class="bad">${x.lost ? `<b>${n(x.lost)}</b>lost` : `<b>${n(x.repeated)}</b>repeated`}</td>` : '<td>OK</td>'; }).join('') + '</tr>').join('');
   }).catch(() => { $('out').innerHTML = '<p>The results file did not load. Serve this folder over HTTP, for example with <code>python -m http.server</code>, and reload.</p>'; });
+  const copies = {
+    copy_then_slot: ['Copy, then follow the log', 'Changes made during the copy are missed.'],
+    slot_then_copy: ['Follow the log, then copy', 'Changes made during the copy can count twice. It is right more often than not, so a single test can pass.'],
+    snapshot: ['Copy the table as it was when the log started', 'The copy ends exactly where the log begins.']};
+  fetch('first_copy.json').then(r => r.json()).then(all => {
+    $('runs').innerHTML = Object.entries(copies).map(([k, [name, why]]) => {
+      const runs = Object.entries(all).filter(([key]) => key.startsWith(k + '|')).flatMap(([, v]) => v);
+      const bad = runs.filter(x => x.revenue_error).length, say = `wrong in ${bad} of ${runs.length} runs`;
+      return `<div><div><h3>${name}</h3><p style="margin-top:4px"><b>Revenue ${say}.</b> ${why}</p></div><div class="strip" role="img" aria-label="Revenue ${say}">` +
+        runs.map(x => `<i class="${x.revenue_error ? 'bad' : ''}" title="Revenue off by ${n(x.revenue_error)}, ${n(x.wrong_orders)} orders wrong"></i>`).join('') + '</div></div>';
+    }).join('');
+  }).catch(() => { $('runs').textContent = 'The results file did not load.'; });
 }
 </script>
 </body>
